@@ -15,9 +15,12 @@ Every answer below matches the code in this repository. Fill the [BRACKETS] with
 
 **Do you have a public Privacy Policy telling your users about their data usage?** Yes
 
-**Where is your Privacy Policy available?** https://revolutionmacro.com/legal/discord-bot/privacy.html
+**Where is your Privacy Policy available?** (This asks where users are told about it, not for a URL.)
+> The policy is linked from the Open ticket panel (a "Privacy policy" button), from the recording notice pinned in every ticket thread, from the /privacy command, and from the bot's profile. Users see the notice before any recording starts.
 
-**Please share a link to your Terms of Service** (your earlier paste put the terms link in the "Privacy Policy" slot; make sure each URL is in the matching field): https://revolutionmacro.com/legal/discord-bot/terms.html
+**Please share a link to your Privacy Policy.** https://revolutionmacro.com/legal/discord-bot/privacy.html
+
+(The form has no Terms of Service field, so the terms URL isn't needed. Only make the bot-profile claim true by adding the link to the bot's About Me.)
 
 ## Privileged Gateway Intents
 Select **Message Content Intent only**. Do not select Presence or Server Members.

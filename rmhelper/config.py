@@ -22,6 +22,12 @@ class Settings:
     sync_guild_id: int | None = None
     sync_global: bool = False
     db_path: str = "helper.db"
+    # Staff dashboard. Disabled unless DASHBOARD_PASSWORD is set. Binds to localhost by default;
+    # put it behind HTTPS (reverse proxy or tunnel) before exposing it.
+    dashboard_password: str = ""
+    dashboard_host: str = "127.0.0.1"
+    dashboard_port: int = 8080
+    dashboard_secure: bool = False  # set 1 when served over HTTPS so cookies are Secure
 
 
 def _need(key: str) -> str:
@@ -48,4 +54,8 @@ def load_settings() -> Settings:
         sync_guild_id=int(sync_guild) if sync_guild else None,
         sync_global=os.environ.get("SYNC_GLOBAL", "") == "1",
         db_path=os.environ.get("DB_PATH", "helper.db"),
+        dashboard_password=os.environ.get("DASHBOARD_PASSWORD", ""),
+        dashboard_host=os.environ.get("DASHBOARD_HOST", "127.0.0.1").strip(),
+        dashboard_port=int(os.environ.get("DASHBOARD_PORT", "8080")),
+        dashboard_secure=os.environ.get("DASHBOARD_SECURE", "") == "1",
     )

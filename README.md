@@ -53,6 +53,14 @@ Use a **separate test application** first, never an app that other things alread
 | `/forgetme` | Anyone | Deletes all your ticket data, with confirmation |
 | `/privacy` | Anyone | Summary and contact |
 
+## Staff dashboard
+Set `DASHBOARD_PASSWORD` in `.env` and the bot also serves a staff web UI at `http://127.0.0.1:8080` (change with `DASHBOARD_HOST` / `DASHBOARD_PORT`). It reads the same encrypted data as the bot:
+- ticket list with stats, search and filters
+- ticket page: bug report, full transcript, masked logs, link to the Discord thread
+- Mark fixed / Needs info (also updates the report message in Discord) and delete (removes the stored data and the bot's Discord messages)
+
+Security: password login with a lockout after repeated failures, signed HttpOnly SameSite=Strict session cookie, CSRF tokens on every action, all output HTML-escaped, and no JavaScript (a strict Content-Security-Policy blocks scripts). It binds to localhost by default. Before exposing it, put it behind HTTPS (a reverse proxy or tunnel), set `DASHBOARD_SECURE=1`, and use a long random password.
+
 ## Safety rails
 - Slash commands are pushed only if `SYNC_GUILD_ID` (one server, never touches global commands) or `SYNC_GLOBAL=1` is set. A global sync replaces an app's whole command list.
 - `ALLOWED_GUILD_IDS` makes the bot ignore every other server.

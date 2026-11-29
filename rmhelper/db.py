@@ -82,6 +82,12 @@ class Store:
             (guild_id, self.uhash(user_id)),
         ).fetchone()
 
+    def ticket_by_id(self, ticket_id: int):
+        return self.db.execute("SELECT * FROM tickets WHERE id=?", (ticket_id,)).fetchone()
+
+    def list_tickets(self):
+        return self.db.execute("SELECT * FROM tickets WHERE thread_id!=0 ORDER BY id DESC").fetchall()
+
     def ticket_by_thread(self, thread_id: int):
         return self.db.execute("SELECT * FROM tickets WHERE thread_id=?", (thread_id,)).fetchone()
 

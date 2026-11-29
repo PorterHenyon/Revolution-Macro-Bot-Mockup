@@ -11,6 +11,7 @@ from discord.ext import tasks
 
 from .ai import Summarizer
 from .config import Settings, load_settings
+from .dashboard import start_dashboard
 from .db import Store
 from .redact import mask_text
 from .transcript import format_transcript
@@ -59,6 +60,13 @@ class Helper(discord.Client):
             await self.tree.sync()
             log.info("Synced commands globally")
         purge_expired.start(self)
+        if self.settings.dashboard_password:
+            self._dashboard = await start_dashboard(self)
+
+    async def close(self):
+        if getattr(self, "_dashboard", None):
+            await self._dashboard.cleanup()
+        await super().close()
 
     async def on_ready(self):
         log.info("Logged in as %s", self.user)
