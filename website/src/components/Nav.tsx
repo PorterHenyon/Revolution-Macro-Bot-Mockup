@@ -16,10 +16,10 @@ function useActive() {
 export function NavLinks() {
   const active = useActive();
   return (
-    <nav aria-label="Main" className="hidden items-center lg:flex">
+    <nav aria-label="Main" className="mx-auto hidden items-center gap-0.5 lg:flex">
       {LINKS.map((l) => (
         <Link key={l.href} href={l.href} aria-current={active(l.href) ? "page" : undefined}
-          className={`border-b-2 px-2 py-4 text-[13px] whitespace-nowrap transition-colors ${active(l.href) ? "border-accent text-fg" : "border-transparent text-muted hover:text-fg"}`}>
+          className={`rounded-full border px-2.5 py-1.5 text-[13px] whitespace-nowrap transition-colors ${active(l.href) ? "border-line bg-surface text-fg" : "border-transparent text-muted hover:text-fg"}`}>
           {l.label === "Community Contributions" ? <><span className="xl:hidden">Contribute</span><span className="hidden xl:inline">{l.label}</span></> : l.label}
         </Link>
       ))}

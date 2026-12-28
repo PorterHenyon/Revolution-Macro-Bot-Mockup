@@ -23,12 +23,12 @@ export default async function Home() {
 
   return (
     <>
-      <section className="border-b border-line">
-        <div className="wrap py-20 sm:py-28">
-          <p className="eyebrow flex items-center gap-3"><span aria-hidden className="h-px w-8 bg-accent" />The people behind Revolution Macro</p>
-          <h1 className="mt-6 max-w-3xl !text-4xl sm:!text-6xl">Built by a team. Driven by the community.</h1>
-          <p className="lede mt-6">Explore the people, departments, and opportunities behind Revolution Macro. Learn how our organization operates, what each role contributes, and where you could fit into the future of the project.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+      <section className="hero border-b border-line">
+        <div className="wrap py-20 text-center sm:py-28">
+          <p className="eyebrow">The people behind Revolution Macro</p>
+          <h1 className="mx-auto mt-6 max-w-3xl !text-4xl sm:!text-6xl">Built by a team. Driven by the <span className="gradient-text">community.</span></h1>
+          <p className="lede mx-auto mt-6">Explore the people, departments, and opportunities behind Revolution Macro. Learn how our organization operates, what each role contributes, and where you could fit into the future of the project.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link className="btn-primary" href="/careers">Explore Careers</Link>
             <Link className="btn" href="/organization">Meet the Organization</Link>
           </div>

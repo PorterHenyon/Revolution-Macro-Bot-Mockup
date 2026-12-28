@@ -1,67 +1,83 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #09090b;
-  --color-bg2: #111113;
-  --color-surface: #18181b;
-  --color-line: #27272a;
-  --color-line2: #3f3f46;
-  --color-fg: #f4f4f5;
-  --color-muted: #a1a1aa;
-  --color-accent: #dc2626;
-  --color-accent-hi: #ef4444;
+  --color-bg: #050915;
+  --color-bg2: #0a0e1a;
+  --color-surface: #101319;
+  --color-line: #1d232f;
+  --color-line2: #2b3446;
+  --color-fg: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-accent: #1b62d2;
+  --color-accent-hi: #74c8ff;
+  --color-danger: #ef4444;
   --color-ok: #22c55e;
   --color-warn: #eab308;
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: "Fredoka Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 @layer base {
   html { color-scheme: dark; scroll-behavior: smooth; }
   body { @apply bg-bg text-fg font-sans antialiased; }
-  h1 { @apply text-3xl sm:text-4xl font-semibold tracking-tight text-balance; }
+  h1 { @apply text-3xl sm:text-4xl font-medium tracking-tight text-balance; }
   h2 { @apply text-xl sm:text-2xl font-semibold tracking-tight; }
   h3 { @apply text-base font-semibold; }
   :focus-visible { outline: 2px solid var(--color-accent-hi); outline-offset: 2px; }
   :target { scroll-margin-top: 5rem; }
 }
 
+@utility hero { background-image: radial-gradient(circle, rgb(116 200 255 / 0.13) 1px, transparent 1.5px), radial-gradient(ellipse at 50% 55%, #102b53, #050915 72%); background-size: 14px 14px, 100% 100%; }
+@utility gradient-text { background-image: linear-gradient(100deg, #74c8ff, #5288ff 75%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @utility wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
 @utility eyebrow { @apply font-mono text-xs uppercase tracking-[0.18em] text-muted; }
 @utility lede { @apply text-muted text-base sm:text-lg leading-relaxed max-w-2xl; }
-@utility card { @apply rounded-md border border-line bg-surface p-5; }
+@utility card { @apply rounded-xl border border-line bg-surface p-5; }
 @utility card-link { @apply card block transition-colors hover:border-line2 hover:bg-[#1f1f23]; }
 @utility grid-cards { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md border border-line2 bg-transparent px-4 py-2 text-sm font-medium cursor-pointer transition-colors hover:bg-surface disabled:opacity-50 disabled:cursor-not-allowed; }
-@utility btn-primary { @apply btn border-accent bg-accent text-white hover:bg-[#b91c1c]; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full border border-line2 bg-transparent px-4 py-2 text-sm font-medium cursor-pointer transition-colors hover:bg-surface disabled:opacity-50 disabled:cursor-not-allowed; }
+@utility btn-primary { @apply btn border-accent bg-accent text-white hover:bg-[#1854b5]; box-shadow: 0 8px 28px -10px rgb(31 97 255 / 0.8); }
 @utility btn-sm { @apply px-3 py-1.5 text-xs; }
 @utility link { @apply underline underline-offset-4 decoration-line2 hover:decoration-accent-hi; }
-@utility input { @apply w-full rounded-md border border-line2 bg-bg2 px-3 py-2 text-sm text-fg placeholder:text-muted; }
+@utility input { @apply w-full rounded-lg border border-line2 bg-bg2 px-3 py-2 text-sm text-fg placeholder:text-muted; }
 @utility label { @apply mb-1 block text-sm font-medium; }
 @utility badge { @apply inline-flex items-center gap-1.5 rounded border border-line2 px-2 py-0.5 text-xs font-medium text-muted whitespace-nowrap; }
 @utility table { @apply w-full text-left text-sm; }
 @utility prose-list { @apply list-disc space-y-1.5 pl-5 text-muted marker:text-line2; }
 
-/* Hover darkens (not lightens) so white text keeps AA contrast. */
+/* Colours and type follow revolutionmacro.com. */
 .table th { @apply border-b border-line px-3 py-2 font-medium text-muted; }
 .table td { @apply border-b border-line px-3 py-2 align-top; }
 
-/* ---- organisation tree: indented list on small screens, left-to-right tree from 64rem ---- */
+/* ---- organisation tree: indented list on small screens, top-down chart from 64rem ---- */
 .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
 .tree ul { margin-left: 0.75rem; border-left: 1px solid var(--color-line2); padding-left: 0.75rem; }
-.tree li { padding-top: 0.375rem; }
-.node-row { display: flex; align-items: stretch; gap: 0.25rem; }
+.tree li { padding-top: 0.5rem; }
+.node-wrap { position: relative; }
+.canvas { background-color: var(--color-bg2); background-image: radial-gradient(#1d2a44 1px, transparent 1px); background-size: 20px 20px; }
 @media (min-width: 64rem) {
-  .tree li { display: flex; align-items: center; padding: 0.2rem 0; position: relative; }
-  .tree .node-row { width: 11.75rem; flex: none; }
-  .tree ul { margin-left: 1rem; border-left: 0; padding-left: 0; position: relative; }
-  .tree ul::before { content: ""; position: absolute; left: -1rem; width: 1rem; top: 50%; border-top: 1px solid var(--color-line2); }
-  .tree ul > li { padding-left: 0.875rem; }
-  .tree ul > li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--color-line2); }
-  .tree ul > li::after { content: ""; position: absolute; left: 0; top: 50%; width: 0.875rem; border-top: 1px solid var(--color-line2); }
-  .tree ul > li:first-child::before { top: 50%; }
-  .tree ul > li:last-child::before { bottom: 50%; }
-  .tree ul > li:only-child::before { display: none; }
+  .tree { display: flex; justify-content: center; width: max-content; margin: 0 auto; }
+  .tree li { display: flex; flex-direction: column; align-items: center; position: relative; padding: 1.75rem 0.5rem 0; }
+  .tree > li { padding-top: 0; }
+  .tree .node-wrap { width: 11.5rem; }
+  .tree ul { display: flex; justify-content: center; align-items: flex-start; margin: 0; padding: 0; border: 0; position: relative; }
+  /* drop from the parent */
+  .tree ul:not(.stack) { padding-top: 0; margin-top: 0; }
+  .tree ul:not(.stack)::before { content: ""; position: absolute; left: 50%; top: 0; height: 0.875rem; border-left: 1px solid var(--color-line2); }
+  .tree ul:not(.stack) > li::before { content: ""; position: absolute; top: 0.875rem; left: 0; right: 0; border-top: 1px solid var(--color-line2); }
+  .tree ul:not(.stack) > li::after { content: ""; position: absolute; top: 0.875rem; left: 50%; height: 0.875rem; border-left: 1px solid var(--color-line2); }
+  .tree ul:not(.stack) > li:first-child::before { left: 50%; }
+  .tree ul:not(.stack) > li:last-child::before { right: 50%; }
+  .tree ul:not(.stack) > li:only-child::before { display: none; }
+  .tree ul:not(.stack) > li:only-child::after { top: 0.875rem; }
+  /* a group of roles with no reports of their own is stacked, to keep the chart narrow */
+  .tree ul.stack { flex-direction: column; align-items: stretch; padding-top: 0.875rem; }
+  .tree ul.stack::before { content: ""; position: absolute; left: 0; width: 50%; top: 0; height: 0.875rem; border-right: 1px solid var(--color-line2); border-bottom: 1px solid var(--color-line2); }
+  .tree ul.stack > li { padding: 0.75rem 0 0 1rem; align-items: flex-start; }
+  .tree ul.stack > li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--color-line2); }
+  .tree ul.stack > li:first-child::before { top: -0.125rem; }
+  .tree ul.stack > li:last-child::before { bottom: auto; height: calc(0.75rem + 3rem); }
+  .tree ul.stack > li::after { content: ""; position: absolute; left: 0; top: calc(0.75rem + 3rem); width: 1rem; border-top: 1px solid var(--color-line2); }
 }
 
 dialog { color: var(--color-fg); }

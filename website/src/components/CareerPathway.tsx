@@ -16,7 +16,7 @@ export function CareerPathway({ stages }: { stages: Stage[] }) {
             <div className="flex flex-col gap-1">
               {stage.length ? stage.map((r) => (
                 <button key={r.slug} type="button" aria-pressed={slug === r.slug} onClick={() => setSlug(slug === r.slug ? null : r.slug)}
-                  className={`cursor-pointer rounded-md border px-4 py-2 text-sm ${slug === r.slug ? "border-accent bg-[#2a1416]" : "border-line2 bg-surface hover:border-fg/50"}`}>{r.title}</button>
+                  className={`cursor-pointer rounded-md border px-4 py-2 text-sm ${slug === r.slug ? "border-accent bg-[#10213f]" : "border-line2 bg-surface hover:border-fg/50"}`}>{r.title}</button>
               )) : <span className="rounded-md border border-dashed border-line2 px-4 py-2 text-sm text-muted">Department experience</span>}
             </div>
           </li>

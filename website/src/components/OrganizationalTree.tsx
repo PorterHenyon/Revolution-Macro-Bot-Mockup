@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DeptIcon, deptColor } from "./dept";
 
 export type OrgNode = {
   id: number; slug: string; title: string; parentId: number | null; dept: string; deptSlug: string | null; branch: string | null;
@@ -33,9 +34,9 @@ export function OrganizationalTree({ nodes }: { nodes: OrgNode[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const refs = useRef(new Map<number, HTMLButtonElement>());
 
-  // Small screens start with only the top levels open.
+  // Desktop starts scaled to fit; small screens start with only the top levels open.
   useEffect(() => {
-    if (window.matchMedia("(min-width: 64rem)").matches) return;
+    if (window.matchMedia("(min-width: 64rem)").matches) { fit(); return; }
     const roots = childrenOf.get(null) ?? [];
     setExpanded(new Set(roots.flatMap((r) => [r.id, ...(childrenOf.get(r.id) ?? []).map((c) => c.id)])));
   }, [childrenOf]);
@@ -74,16 +75,24 @@ export function OrganizationalTree({ nodes }: { nodes: OrgNode[] }) {
     setExpanded(new Set(parents)); setSelected(null); setQuery(""); setDept(""); setZoom(1);
   }
   function fit() {
-    const el = scroller.current, tree = el?.firstElementChild as HTMLElement | null;
+    const el = scroller.current, tree = el?.querySelector<HTMLElement>("[role=tree]");
     if (!el || !tree) return;
-    // Measure the widest node edge at 100%, then scale down to the container.
     tree.style.zoom = "1";
-    const left = tree.getBoundingClientRect().left;
-    const widest = Math.max(...[...tree.querySelectorAll(".node-row")].map((n) => n.getBoundingClientRect().right - left));
-    const next = Math.max(0.6, Math.min(1, (el.clientWidth - 24) / widest));
+    const next = window.matchMedia("(min-width: 64rem)").matches ? Math.max(0.7, Math.min(1, (el.clientWidth - 56) / tree.offsetWidth)) : 1;
     tree.style.zoom = String(next);
     setZoom(next);
-    el.scrollLeft = 0;
+    el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2);
+  }
+
+  // Drag the background to pan, as on a whiteboard.
+  function pan(e: React.PointerEvent<HTMLDivElement>) {
+    const el = scroller.current;
+    if (!el || e.pointerType !== "mouse" || e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
+    const start = { x: e.clientX, y: e.clientY, l: el.scrollLeft, t: el.scrollTop };
+    const move = (m: PointerEvent) => { el.scrollLeft = start.l - (m.clientX - start.x); el.scrollTop = start.t - (m.clientY - start.y); };
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
   }
 
   const visibleIds = () => {
@@ -125,27 +134,39 @@ export function OrganizationalTree({ nodes }: { nodes: OrgNode[] }) {
       const relation = !sel ? null : n.id === sel.id ? "Selected" : n.id === sel.parentId ? "Manager" : n.parentId === sel.id ? "Direct report" : chain.has(n.id) ? "In reporting line" : null;
       const sameDept = sel && n.dept === sel.dept;
       const planned = n.status !== "active";
-      const border = n.id === sel?.id ? "border-accent bg-[#2a1416]" : relation ? "border-fg/60 bg-surface" : sameDept ? "border-accent/50 bg-surface" : "border-line2 bg-surface";
+      const ring = n.id === sel?.id ? "border-accent ring-2 ring-accent/60" : relation ? "border-fg/60" : sameDept ? "border-accent/50" : "border-line2";
+      const reportCount = kids.length;
+      const stacked = kids.length > 0 && kids.every((k) => !childrenOf.has(k.id));
       return (
         <li key={n.id} role="none">
-          <div className="node-row">
+          <div className="node-wrap">
             <button type="button" role="treeitem" aria-level={level} aria-selected={n.id === sel?.id} aria-expanded={kids.length ? open : undefined}
               ref={(el) => { if (el) refs.current.set(n.id, el); else refs.current.delete(n.id); }}
               tabIndex={n.id === tabStop ? 0 : -1} onFocus={() => setFocused(n.id)} onKeyDown={(e) => onKey(e, n)} onClick={() => select(n.id)}
-              className={`min-w-0 flex-1 rounded-md border px-2.5 py-1.5 text-left cursor-pointer ${border} ${planned ? "border-dashed text-muted" : ""} ${q && matches.includes(n) ? "ring-2 ring-warn" : ""}`}>
-              {n.branch && <span className="block font-mono text-[10px] uppercase tracking-wider text-muted">{n.branch}</span>}
-              <span className="block text-[13px] font-medium leading-tight">{n.title}</span>
-              <span className="flex items-center gap-1 text-[11px] text-muted">
-                <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${DOT[n.tone]}`} />
-                {relation ?? (n.status === "active" && n.tone !== "success" ? n.dept : n.statusLabel)}
+              style={{ borderBottomColor: planned ? undefined : deptColor(n.deptSlug) }}
+              className={`flex w-full flex-col justify-between gap-1.5 rounded-xl border border-b-[3px] bg-surface p-2.5 text-left cursor-pointer shadow-lg shadow-black/30 transition-colors hover:bg-[#151a23] lg:h-24 ${ring} ${planned ? "border-dashed text-muted" : ""} ${q && matches.includes(n) ? "ring-2 ring-warn" : ""}`}>
+              <span className="flex items-start gap-2">
+                <DeptIcon slug={n.deptSlug} size="h-7 w-7" />
+                <span className="min-w-0">
+                  <span className="line-clamp-2 text-[13px] font-semibold leading-tight">{n.title}</span>
+                  <span className="block truncate text-[11px] text-muted">{n.branch ?? n.dept}</span>
+                </span>
+              </span>
+              <span className="flex items-center justify-between gap-1 text-[10px] text-muted">
+                <span className="flex items-center gap-1 rounded-md bg-bg2 px-1.5 py-0.5">
+                  <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${DOT[n.tone]}`} />
+                  {relation ?? n.statusLabel.replace(/ (role|of work)$/, "")}
+                </span>
+                {reportCount > 0 && <span className="rounded-md bg-bg2 px-1.5 py-0.5">{reportCount} report{reportCount > 1 ? "s" : ""}</span>}
               </span>
             </button>
             {kids.length > 0 && (
-              <button type="button" tabIndex={-1} onClick={() => toggle(n.id)} className="w-7 shrink-0 cursor-pointer rounded-md border border-line text-sm text-muted hover:text-fg"
+              <button type="button" tabIndex={-1} onClick={() => toggle(n.id)}
+                className="absolute -right-2 top-1/2 z-10 h-5 w-5 -translate-y-1/2 cursor-pointer rounded-full border border-line2 bg-bg text-xs leading-none text-muted hover:text-fg lg:right-auto lg:left-1/2 lg:top-full lg:-translate-x-1/2"
                 aria-label={`${open ? "Collapse" : "Expand"} ${n.title}`}>{open ? "−" : "+"}</button>
             )}
           </div>
-          {kids.length > 0 && open && <ul role="group">{branch(n.id, level + 1)}</ul>}
+          {kids.length > 0 && open && <ul role="group" className={stacked ? "stack" : undefined}>{branch(n.id, level + 1)}</ul>}
         </li>
       );
     });
@@ -172,11 +193,6 @@ export function OrganizationalTree({ nodes }: { nodes: OrgNode[] }) {
         <button type="button" className="btn" onClick={() => setExpanded(new Set(parents))}>Expand all</button>
         <button type="button" className="btn" onClick={() => setExpanded(new Set(rootIds.map((r) => r.id)))}>Collapse</button>
         <button type="button" className="btn" onClick={reset}>Reset</button>
-        <span className="hidden gap-1 lg:flex">
-          <button type="button" className="btn" onClick={() => setZoom((z) => Math.max(0.6, z - 0.1))} aria-label="Zoom out">−</button>
-          <button type="button" className="btn" onClick={() => setZoom((z) => Math.min(1.4, z + 0.1))} aria-label="Zoom in">+</button>
-          <button type="button" className="btn" onClick={fit}>Fit</button>
-        </span>
         <button type="button" className="btn lg:ml-auto" aria-pressed={table} onClick={() => setTable(!table)}>{table ? "Show chart" : "Show as table"}</button>
       </div>
       <p role="status" className="sr-only">{q ? `${matches.length} matching roles` : sel ? `${sel.title} selected` : ""}</p>
@@ -200,8 +216,16 @@ export function OrganizationalTree({ nodes }: { nodes: OrgNode[] }) {
           </table>
         </div>
       ) : (
-        <div ref={scroller} className={`rounded-md border border-line bg-bg2 p-3 lg:overflow-auto ${sel ? "max-lg:mb-[70vh] lg:pr-[23rem]" : ""}`}>
-          <ul role="tree" aria-label="Organization chart. Use arrow keys to move and Enter to open a role." className="tree" style={{ zoom }}>{branch(null, 1)}</ul>
+        <div className="relative overflow-hidden rounded-xl border border-line">
+          <div ref={scroller} onPointerDown={pan} className={`canvas p-3 lg:h-[min(46rem,78vh)] lg:cursor-grab lg:overflow-auto lg:p-6 lg:active:cursor-grabbing ${sel ? "max-lg:mb-[70vh] lg:pr-[23rem]" : ""}`}>
+            <ul role="tree" aria-label="Organization chart. Use arrow keys to move and Enter to open a role." className="tree" style={{ zoom }}>{branch(null, 1)}</ul>
+          </div>
+          <div className="absolute bottom-3 left-3 hidden items-center gap-1 rounded-lg border border-line2 bg-surface p-1 lg:flex">
+            <button type="button" className="btn btn-sm" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.1).toFixed(2)))} aria-label="Zoom out">−</button>
+            <span className="w-12 text-center text-xs text-muted">{Math.round(zoom * 100)}%</span>
+            <button type="button" className="btn btn-sm" onClick={() => setZoom((z) => Math.min(1.4, +(z + 0.1).toFixed(2)))} aria-label="Zoom in">+</button>
+            <button type="button" className="btn btn-sm" onClick={fit}>Fit</button>
+          </div>
         </div>
       )}
 
@@ -224,7 +248,7 @@ function Details({ node, parent, reports, onSelect, onClose }: { node: OrgNode; 
   ];
   return (
     <aside aria-label={`${node.title} details`} onKeyDown={(e) => e.key === "Escape" && onClose()}
-      className="fixed inset-x-0 bottom-0 z-30 max-h-[70vh] overflow-y-auto border-t border-line2 bg-surface p-5 shadow-2xl lg:inset-x-auto lg:bottom-4 lg:right-4 lg:top-20 lg:max-h-none lg:w-[22rem] lg:rounded-md lg:border">
+      className="fixed inset-x-0 bottom-0 z-30 max-h-[70vh] overflow-y-auto border-t border-line2 bg-surface p-5 shadow-2xl lg:inset-x-auto lg:bottom-4 lg:right-4 lg:top-20 lg:max-h-none lg:w-[21rem] lg:rounded-xl lg:border">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="eyebrow">{node.statusLabel}</p>

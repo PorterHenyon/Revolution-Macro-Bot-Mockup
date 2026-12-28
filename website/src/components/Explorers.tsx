@@ -44,25 +44,38 @@ export function RoleDirectory({ items }: { items: DirectoryRole[] }) {
   );
 }
 
-export function ListingExplorer({ listings }: { listings: Listing[] }) {
+export function ListingExplorer({ listings, departments }: { listings: Listing[]; departments: string[] }) {
   const [q, setQ] = useState(""), [dept, setDept] = useState(""), [type, setType] = useState(""), [place, setPlace] = useState(""), [state, setState] = useState("open");
   const places = [...new Set(listings.map((l) => l.location).filter(Boolean))];
+  const nameOf = (l: Listing) => l.department_name ?? "Executive";
   const shown = listings.filter((l) =>
-    (!dept || (l.department_name ?? "Executive") === dept) && (!type || l.engagement_type === type) &&
+    (!dept || nameOf(l) === dept) && (!type || l.engagement_type === type) &&
     (!state || (state === "open") === l.accepting) && (!place || (place === "remote" ? l.remote === true : l.location === place)) &&
     `${l.title} ${l.summary} ${l.role_title}`.toLowerCase().includes(q.trim().toLowerCase()));
   const anyOpen = listings.some((l) => l.accepting);
+  const groups = [...new Set(shown.map(nameOf))];
+  const tabs = [...new Set([...departments, ...listings.map(nameOf)])];
   return (
-    <>
-      {listings.length > 0 && <FilterBar q={q} onQ={setQ} placeholder="Job title or keyword" onReset={() => { setQ(""); setDept(""); setType(""); setPlace(""); setState("open"); }} selects={[
-        { label: "Department", value: dept, set: setDept, options: [...new Set(listings.map((l) => l.department_name ?? "Executive"))].map((d) => [d, d]) },
+    <div className="space-y-6">
+      <div role="group" aria-label="Filter openings by department" className="flex flex-wrap justify-center gap-2">
+        {["", ...tabs].map((d) => (
+          <button key={d} type="button" aria-pressed={dept === d} onClick={() => setDept(d)}
+            className={`cursor-pointer rounded-full border px-4 py-1.5 text-sm transition-colors ${dept === d ? "border-fg bg-fg font-medium text-bg" : "border-line2 text-muted hover:text-fg"}`}>{d || "All"}</button>
+        ))}
+      </div>
+      {listings.length > 0 && <div className="flex justify-center"><FilterBar q={q} onQ={setQ} placeholder="Job title or keyword" onReset={() => { setQ(""); setDept(""); setType(""); setPlace(""); setState("open"); }} selects={[
         { label: "Engagement type", value: type, set: setType, options: Object.entries(ENGAGEMENT) },
         { label: "Remote or location", value: place, set: setPlace, options: [["remote", "Remote"], ...places.map((p): [string, string] => [p, p])] },
         { label: "Status", value: state, set: setState, options: [["open", "Open"], ["closed", "Closed"]] },
-      ]} />}
+      ]} /></div>}
       {!anyOpen && state === "open" && <EmptyState title="No positions are currently open.">You can still explore our departments and learn how to prepare for future opportunities.</EmptyState>}
-      {shown.length > 0 ? <div className="space-y-3">{shown.map((l) => <JobListingCard key={l.id} l={l} />)}</div>
-        : (anyOpen || state !== "open") && <EmptyState title="No matching positions found." />}
-    </>
+      {groups.map((g) => (
+        <div key={g} className="grid gap-3 lg:grid-cols-[14rem_1fr]">
+          <h3 className="!text-lg lg:pt-5">{g}</h3>
+          <div className="space-y-3">{shown.filter((l) => nameOf(l) === g).map((l) => <JobListingCard key={l.id} l={l} />)}</div>
+        </div>
+      ))}
+      {!shown.length && (anyOpen || state !== "open") && <EmptyState title="No matching positions found." />}
+    </div>
   );
 }

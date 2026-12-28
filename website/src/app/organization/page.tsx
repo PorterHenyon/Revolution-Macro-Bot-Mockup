@@ -29,7 +29,7 @@ export default async function Organization() {
       <PageHeader wide eyebrow="Organization" title="How the team is organized">
         Who leads each area, who reports to whom and what each role covers. Select any role for details.
       </PageHeader>
-      <div className="wrap max-w-7xl space-y-4 py-8">
+      <div className="wrap max-w-[100rem] space-y-4 py-8">
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
           <StatusBadge tone={proposed ? "warning" : "success"}>{proposed ? "Proposed structure" : "Approved structure"}</StatusBadge>
           Dashed outlines are planned or inactive positions. A role in this chart is not a job opening.

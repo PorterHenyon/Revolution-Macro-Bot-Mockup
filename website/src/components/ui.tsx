@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DeptIcon } from "./dept";
 import type { Department, Faq, Listing, Role } from "@/lib/queries";
 import { ENGAGEMENT, PAID } from "@/lib/labels";
 import { compensation, date, workplace } from "@/lib/view";
@@ -54,9 +55,11 @@ export function BulletList({ items, empty = "Not yet defined." }: { items: strin
 
 export function DepartmentCard({ d }: { d: Department }) {
   return (
-    <Link href={`/departments/${d.slug}`} className="card-link">
-      <div className="flex items-start justify-between gap-2"><h3>{d.name}</h3>{d.status === "planned" && <StatusBadge tone="warning">Planned</StatusBadge>}</div>
+    <Link href={`/departments/${d.slug}`} className="card-link text-center">
+      <DeptIcon slug={d.slug} size="h-11 w-11" />
+      <h3 className="mt-3">{d.name}</h3>
       <p className="mt-2 text-sm text-muted">{d.summary}</p>
+      {d.status === "planned" && <span className="mt-3 inline-block"><StatusBadge tone="warning">Planned</StatusBadge></span>}
     </Link>
   );
 }
@@ -103,7 +106,7 @@ export function JobListingCard({ l }: { l: Listing }) {
           {[l.department_name ?? "Executive", ENGAGEMENT[l.engagement_type], PAID[l.paid_status], workplace(l), pay, `Posted ${date(l.published_at)}`].filter(Boolean).join(" · ")}
         </p>
       </div>
-      <Link href={`/careers/${l.slug}`} className="btn shrink-0">View position<span className="sr-only">: {l.title}</span></Link>
+      <Link href={`/careers/${l.slug}`} className="btn shrink-0">{l.accepting ? "Apply now" : "View position"}<span aria-hidden>→</span><span className="sr-only">: {l.title}</span></Link>
     </article>
   );
 }

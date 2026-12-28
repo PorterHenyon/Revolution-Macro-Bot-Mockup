@@ -98,7 +98,7 @@ Known limits:
 
 Semantic headings and landmarks, skip link, visible focus, reduced-motion support, labelled inputs with linked errors in the application form, status shown as text as well as colour. The chart is an ARIA tree (arrow keys, Home/End, Enter) with a table view. On small screens it is a collapsible list.
 
-Button hover darkens the red instead of using `#EF4444`, which would not give white text enough contrast.
+The theme (navy background, blue accent, Fredoka type, wordmark) follows revolutionmacro.com. Colours are set once in `src/app/globals.css`. The header wordmark is loaded from revolutionmacro.com.
 
 Not done: an audit with screen readers or automated tools such as axe. Do that before claiming conformance.
 

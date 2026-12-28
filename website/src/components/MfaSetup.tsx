@@ -9,7 +9,7 @@ export function MfaSetup() {
     return (
       <>
         <button type="button" className="btn-primary" onClick={async () => setSetup(await startMfaAction())}>Set up authenticator app</button>
-        {setup.error && <p role="alert" className="text-sm text-accent-hi">{setup.error}</p>}
+        {setup.error && <p role="alert" className="text-sm text-danger">{setup.error}</p>}
       </>
     );
   return (

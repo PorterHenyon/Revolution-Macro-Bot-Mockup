@@ -17,7 +17,7 @@ export function ApplicationForm({ listingId, name, email, questions, askGithub, 
     defaultValues: { name, discord: "", experience: "", motivation: "", availability: "", github: "", portfolio: [], answers: questions.map(() => ""), consent: false as unknown as true },
   });
 
-  const error = (id: string, message?: string) => message ? <p id={`${id}-error`} className="mt-1 text-sm text-accent-hi">Error: {message}</p> : null;
+  const error = (id: string, message?: string) => message ? <p id={`${id}-error`} className="mt-1 text-sm text-danger">Error: {message}</p> : null;
   const aria = (id: string, message?: string) => ({ id, "aria-invalid": !!message, "aria-describedby": message ? `${id}-error` : undefined, className: "input" });
 
   return (
@@ -53,7 +53,7 @@ export function ApplicationForm({ listingId, name, email, questions, askGithub, 
         {error("consent", errors.consent?.message)}
       </div>
       <p className="text-xs text-muted">Do not include government ID numbers, banking details, passwords or tokens.</p>
-      {serverError && <p role="alert" className="rounded-md border border-accent px-3 py-2 text-sm"><strong>Error: </strong>{serverError}</p>}
+      {serverError && <p role="alert" className="rounded-md border border-danger px-3 py-2 text-sm"><strong>Error: </strong>{serverError}</p>}
       <button type="submit" className="btn-primary" disabled={isSubmitting}>{isSubmitting ? "Submitting…" : "Submit application"}</button>
     </form>
   );

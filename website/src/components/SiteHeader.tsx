@@ -12,8 +12,11 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur">
       <div className="wrap flex h-14 max-w-7xl items-center gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight">
-          <span aria-hidden className="h-4 w-1 bg-accent" />
-          Revolution Macro
+          {/* The wordmark is served by the main Revolution Macro site. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <span className="relative block h-10 w-40 overflow-hidden">
+            <img src="https://revolutionmacro.com/images/brand/revo-wordmark.png" alt="Revolution Macro" width={160} height={160} className="absolute left-0 top-1/2 h-40 w-40 max-w-none -translate-y-1/2" />
+          </span>
         </Link>
         <NavLinks />
         <div className="ml-auto flex items-center gap-2">

@@ -16,3 +16,16 @@ describe("search synonyms", () => {
     expect(search(items, "zzzz")).toEqual([]);
   });
 });
+
+describe("dashboard figures", async () => {
+  const { weekly, outcomes } = await import("@/lib/stats");
+  it("buckets applications into Monday-start weeks", () => {
+    const now = new Date("2026-12-27T12:00:00Z"); // a Sunday
+    const data = weekly(["2026-12-21T00:00:00Z", "2026-12-20T23:00:00Z", "2020-01-01T00:00:00Z"], 2, now);
+    expect(data.map((d) => d.value)).toEqual([1, 1]);
+  });
+  it("groups every status exactly once", () => {
+    const all = ["submitted", "under_review", "info_requested", "interview", "accepted", "not_selected", "withdrawn"] as const;
+    expect(outcomes([...all]).reduce((n, o) => n + o.value, 0)).toBe(all.length);
+  });
+});

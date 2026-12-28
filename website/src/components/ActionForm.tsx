@@ -19,7 +19,7 @@ export function ActionForm({ action, submit, children, className = "space-y-4", 
         startTransition(() => run(data));
       }}>
       {children}
-      {state?.error && <p role="alert" className="rounded-md border border-accent px-3 py-2 text-sm"><strong>Error: </strong>{state.error}</p>}
+      {state?.error && <p role="alert" className="rounded-md border border-danger px-3 py-2 text-sm"><strong>Error: </strong>{state.error}</p>}
       {state?.ok && <p role="status" className="rounded-md border border-ok/60 px-3 py-2 text-sm">{state.ok}</p>}
       <button type="submit" className={buttonClass} disabled={pending}>{pending ? "Working…" : submit}</button>
     </form>

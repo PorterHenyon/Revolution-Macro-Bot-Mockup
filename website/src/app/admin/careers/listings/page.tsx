@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { AdminDataTable } from "@/components/AdminDataTable";
+import { DeptIcon } from "@/components/dept";
 import { ListingForm } from "@/components/AdminForms";
-import { StatusBadge } from "@/components/ui";
+import { EmptyState, StatusBadge } from "@/components/ui";
 import { asUser } from "@/lib/db";
 import { LISTING_SELECT, getOrg, type Listing } from "@/lib/queries";
 import { requireStaff } from "@/lib/session";
@@ -14,8 +14,19 @@ export default async function Listings() {
   return (
     <div className="space-y-6">
       <h1 className="!text-2xl">Job listings</h1>
-      <AdminDataTable caption="Job listings" empty="No listings yet." head={["Title", "Role", "Status", "Posted"]}
-        rows={listings.map((l) => ({ key: l.id, cells: [<Link key="t" className="link" href={`/admin/careers/listings/${l.id}`}>{l.title}</Link>, l.role_title, <StatusBadge key="s">{l.status}</StatusBadge>, date(l.published_at)] }))} />
+      {!listings.length && <EmptyState title="No listings yet." />}
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {listings.map((l) => (
+          <li key={l.id}>
+            <Link href={`/admin/careers/listings/${l.id}`} className={`card-link h-full ${l.status === "open" ? "!border-ok/40 !bg-ok/5" : l.status === "draft" ? "!border-warn/40 !bg-warn/5" : ""}`}>
+              <span className="flex items-center justify-between"><DeptIcon slug={l.department_slug} /><StatusBadge tone={l.status === "open" ? "success" : l.status === "draft" ? "warning" : "muted"}>{l.status}</StatusBadge></span>
+              <span className="mt-3 block font-semibold">{l.title}</span>
+              <span className="block text-sm text-muted">{l.role_title}</span>
+              <span className="mt-3 block border-t border-line pt-2 text-xs text-muted">Posted {date(l.published_at)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
       <details className="card">
         <summary className="cursor-pointer font-medium">New listing</summary>
         <div className="mt-4 max-w-3xl"><p className="mb-4 text-sm text-muted">Only create a listing for a position leadership has approved. It starts as a private draft.</p><ListingForm roles={roles} /></div>

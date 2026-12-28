@@ -1,5 +1,5 @@
 import { ActionForm } from "./ActionForm";
-import { Area, Check, Select, Text, opts } from "./AdminFields";
+import { Area, Check, Panel, Select, Switch, Text, opts } from "./AdminFields";
 import { saveAction } from "@/app/actions/admin";
 import type { Department, Listing, Role } from "@/lib/queries";
 import { ENGAGEMENT, PAID } from "@/lib/labels";
@@ -69,31 +69,42 @@ export function DepartmentForm({ d }: { d?: Department }) {
 export function ListingForm({ l, roles }: { l?: Listing; roles: Role[] }) {
   return (
     <ActionForm action={saveAction.bind(null, "job_listings", l?.id ?? null)} submit={l ? "Save listing" : "Create draft"}>
-      <div className={two}>
-        <Select name="role_id" label="Role" value={l?.role_id} options={roles.filter((r) => r.kind === "role" && ["active", "planned"].includes(r.status)).map((r) => [r.id, r.title])} />
-        <Text name="title" label="Job title" value={l?.title} required />
-        <Text name="slug" label="Slug" value={l?.slug} required />
-        <Select name="engagement_type" label="Engagement type" value={l?.engagement_type ?? "other"} options={Object.entries(ENGAGEMENT)} />
-        <Select name="paid_status" label="Paid status" value={l?.paid_status ?? "unspecified"} options={Object.entries(PAID)} />
-        <Text name="legal_approval_reference" label="Legal approval reference" value={l?.legal_approval_reference} hint="Required for unpaid or community contribution listings." />
-        <Text name="compensation_min" label="Compensation minimum" type="number" value={l?.compensation_min} />
-        <Text name="compensation_max" label="Compensation maximum" type="number" value={l?.compensation_max} />
-        <Text name="compensation_currency" label="Currency" value={l?.compensation_currency ?? "USD"} />
-        <Select name="compensation_period" label="Per" value={l?.compensation_period} blank="Not set" options={opts(["hour", "week", "month", "year", "project"])} />
-        <Select name="remote" label="Remote?" value={l?.remote == null ? "" : l.remote ? "yes" : "no"} blank="Not specified" options={[["yes", "Remote"], ["no", "Not remote"]]} />
-        <Text name="location" label="Location" value={l?.location} />
-        <Text name="application_deadline" label="Application deadline" type="date" value={l?.application_deadline} />
-      </div>
-      <Check name="compensation_public" label="Publish the compensation range (approved for publication)" value={l?.compensation_public} />
-      <Text name="summary" label="Short description" value={l?.summary} />
-      <Area name="description" label="Position overview" value={l?.description} rows={5} />
-      <Area name="responsibilities" label="Responsibilities" value={l?.responsibilities ?? []} />
-      <Area name="requirements" label="Required qualifications" value={l?.requirements ?? []} />
-      <Area name="preferred" label="Preferred qualifications" value={l?.preferred ?? []} />
-      <Area name="working_arrangement" label="Working arrangement" value={l?.working_arrangement} />
-      <Area name="application_process" label="Application process" value={l?.application_process} />
-      <Area name="questions" label="Role-specific questions" value={l?.questions ?? []} hint="One per line. Do not ask for identification, financial details, passwords or other sensitive data. Work authorization questions need legal review first." />
-      <div className="flex gap-4"><Check name="ask_github" label="Ask for GitHub (optional)" value={l?.ask_github} /><Check name="ask_portfolio" label="Ask for portfolio links (optional)" value={l?.ask_portfolio} /></div>
+      <Panel title="Position">
+        <div className={two}>
+          <Select name="role_id" label="Role" value={l?.role_id} options={roles.filter((r) => r.kind === "role" && ["active", "planned"].includes(r.status)).map((r) => [r.id, r.title])} />
+          <Text name="title" label="Job title" value={l?.title} required />
+          <Text name="slug" label="Slug" value={l?.slug} required />
+          <Select name="engagement_type" label="Engagement type" value={l?.engagement_type ?? "other"} options={Object.entries(ENGAGEMENT)} />
+          <Select name="remote" label="Remote?" value={l?.remote == null ? "" : l.remote ? "yes" : "no"} blank="Not specified" options={[["yes", "Remote"], ["no", "Not remote"]]} />
+          <Text name="location" label="Location" value={l?.location} />
+          <Text name="application_deadline" label="Application deadline" type="date" value={l?.application_deadline} />
+        </div>
+      </Panel>
+      <Panel title="Pay" hint="Published only when approved.">
+        <div className={two}>
+          <Select name="paid_status" label="Paid status" value={l?.paid_status ?? "unspecified"} options={Object.entries(PAID)} />
+          <Text name="legal_approval_reference" label="Legal approval reference" value={l?.legal_approval_reference} hint="Required for unpaid or community contribution listings." />
+          <Text name="compensation_min" label="Compensation minimum" type="number" value={l?.compensation_min} />
+          <Text name="compensation_max" label="Compensation maximum" type="number" value={l?.compensation_max} />
+          <Text name="compensation_currency" label="Currency" value={l?.compensation_currency ?? "USD"} />
+          <Select name="compensation_period" label="Per" value={l?.compensation_period} blank="Not set" options={opts(["hour", "week", "month", "year", "project"])} />
+        </div>
+        <Switch name="compensation_public" label="Publish the compensation range" value={l?.compensation_public} />
+      </Panel>
+      <Panel title="Description">
+        <Text name="summary" label="Short description" value={l?.summary} />
+        <Area name="description" label="Position overview" value={l?.description} rows={5} />
+        <Area name="responsibilities" label="Responsibilities" value={l?.responsibilities ?? []} />
+        <Area name="requirements" label="Required qualifications" value={l?.requirements ?? []} />
+        <Area name="preferred" label="Preferred qualifications" value={l?.preferred ?? []} />
+        <Area name="working_arrangement" label="Working arrangement" value={l?.working_arrangement} />
+        <Area name="application_process" label="Application process" value={l?.application_process} />
+      </Panel>
+      <Panel title="What applicants are asked for" hint="Name, email, experience, motivation and availability are always required.">
+        <Switch name="ask_github" label="GitHub profile" hint="Optional for the applicant" value={l?.ask_github} />
+        <Switch name="ask_portfolio" label="Portfolio links" hint="Optional for the applicant" value={l?.ask_portfolio} />
+        <Area name="questions" label="Role-specific questions" value={l?.questions ?? []} hint="One per line. Do not ask for identification, financial details, passwords or other sensitive data. Work authorization questions need legal review first." />
+      </Panel>
     </ActionForm>
   );
 }

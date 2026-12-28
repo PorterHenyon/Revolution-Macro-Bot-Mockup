@@ -24,4 +24,22 @@ export function Select({ name, label, value, options, blank }: { name: string; l
 export function Check({ name, label, value }: { name: string; label: string; value?: boolean }) {
   return <label className="flex items-center gap-2 text-sm"><input type="checkbox" name={name} defaultChecked={value} />{label}</label>;
 }
+export function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="space-y-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
+      <legend className="sr-only">{title}</legend>
+      <div aria-hidden className="border-b border-line pb-3"><p className="font-semibold">{title}</p>{hint && <p className="text-xs text-muted">{hint}</p>}</div>
+      {children}
+    </fieldset>
+  );
+}
+export function Switch({ name, label, hint, value }: { name: string; label: string; hint?: string; value?: boolean }) {
+  return (
+    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-line bg-bg2 px-3 py-2.5 text-sm">
+      <span>{label}{hint && <span className="block text-xs text-muted">{hint}</span>}</span>
+      <input type="checkbox" role="switch" name={name} defaultChecked={value} className="peer sr-only" />
+      <span aria-hidden className="relative h-5 w-9 shrink-0 rounded-full bg-line2 after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-fg after:transition-transform peer-checked:bg-accent peer-checked:after:translate-x-4 peer-focus-visible:outline-2 peer-focus-visible:outline-accent-hi" />
+    </label>
+  );
+}
 export const opts = (values: string[]): [string, string][] => values.map((v) => [v, v.replace(/_/g, " ")]);
