@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #09090b;
+  --color-bg2: #111113;
+  --color-surface: #18181b;
+  --color-line: #27272a;
+  --color-line2: #3f3f46;
+  --color-fg: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-accent: #dc2626;
+  --color-accent-hi: #ef4444;
+  --color-ok: #22c55e;
+  --color-warn: #eab308;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html { color-scheme: dark; scroll-behavior: smooth; }
+  body { @apply bg-bg text-fg font-sans antialiased; }
+  h1 { @apply text-3xl sm:text-4xl font-semibold tracking-tight text-balance; }
+  h2 { @apply text-xl sm:text-2xl font-semibold tracking-tight; }
+  h3 { @apply text-base font-semibold; }
+  :focus-visible { outline: 2px solid var(--color-accent-hi); outline-offset: 2px; }
+  :target { scroll-margin-top: 5rem; }
+}
+
+@utility wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+@utility eyebrow { @apply font-mono text-xs uppercase tracking-[0.18em] text-muted; }
+@utility lede { @apply text-muted text-base sm:text-lg leading-relaxed max-w-2xl; }
+@utility card { @apply rounded-md border border-line bg-surface p-5; }
+@utility card-link { @apply card block transition-colors hover:border-line2 hover:bg-[#1f1f23]; }
+@utility grid-cards { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md border border-line2 bg-transparent px-4 py-2 text-sm font-medium cursor-pointer transition-colors hover:bg-surface disabled:opacity-50 disabled:cursor-not-allowed; }
+@utility btn-primary { @apply btn border-accent bg-accent text-white hover:bg-[#b91c1c]; }
+@utility btn-sm { @apply px-3 py-1.5 text-xs; }
+@utility link { @apply underline underline-offset-4 decoration-line2 hover:decoration-accent-hi; }
+@utility input { @apply w-full rounded-md border border-line2 bg-bg2 px-3 py-2 text-sm text-fg placeholder:text-muted; }
+@utility label { @apply mb-1 block text-sm font-medium; }
+@utility badge { @apply inline-flex items-center gap-1.5 rounded border border-line2 px-2 py-0.5 text-xs font-medium text-muted whitespace-nowrap; }
+@utility table { @apply w-full text-left text-sm; }
+@utility prose-list { @apply list-disc space-y-1.5 pl-5 text-muted marker:text-line2; }
+
+/* Hover darkens (not lightens) so white text keeps AA contrast. */
+.table th { @apply border-b border-line px-3 py-2 font-medium text-muted; }
+.table td { @apply border-b border-line px-3 py-2 align-top; }
+
+/* ---- organisation tree: indented list on small screens, left-to-right tree from 64rem ---- */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree ul { margin-left: 0.75rem; border-left: 1px solid var(--color-line2); padding-left: 0.75rem; }
+.tree li { padding-top: 0.375rem; }
+.node-row { display: flex; align-items: stretch; gap: 0.25rem; }
+@media (min-width: 64rem) {
+  .tree li { display: flex; align-items: center; padding: 0.2rem 0; position: relative; }
+  .tree .node-row { width: 11.75rem; flex: none; }
+  .tree ul { margin-left: 1rem; border-left: 0; padding-left: 0; position: relative; }
+  .tree ul::before { content: ""; position: absolute; left: -1rem; width: 1rem; top: 50%; border-top: 1px solid var(--color-line2); }
+  .tree ul > li { padding-left: 0.875rem; }
+  .tree ul > li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--color-line2); }
+  .tree ul > li::after { content: ""; position: absolute; left: 0; top: 50%; width: 0.875rem; border-top: 1px solid var(--color-line2); }
+  .tree ul > li:first-child::before { top: 50%; }
+  .tree ul > li:last-child::before { bottom: 50%; }
+  .tree ul > li:only-child::before { display: none; }
+}
+
+dialog { color: var(--color-fg); }
+dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
