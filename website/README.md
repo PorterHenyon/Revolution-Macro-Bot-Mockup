@@ -33,13 +33,18 @@ Copy `.env.example` to `.env`.
 | `TRUST_PROXY` | If behind a proxy | `1` only when the proxy overwrites `X-Forwarded-For`. |
 | `REQUIRE_ADMIN_MFA` | No | Defaults to on. |
 | `RETENTION_DAYS` | No | Default 365. Set it to match your privacy notice. |
+| `SUPPORT_RETENTION_DAYS` | No | Default 30. Days after a ticket is solved before its messages, logs and pictures are erased. |
+| `SUPPORT_WEBHOOK_URL`, `BUGS_WEBHOOK_URL` | No | Discord webhooks for new tickets and bugs. They post a ticket number and link only. |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_GUILD_ID`, `DISCORD_ROLES` | For staff sign-in | See [DEPLOY.md](DEPLOY.md). Without them staff use email. |
 | `PGLITE_DIR`, `DATABASE_SSL_NO_VERIFY` | No | Local database location; TLS override (avoid). |
 
 ## Deploy
 
+For Cloudflare, follow [DEPLOY.md](DEPLOY.md). For any other Node host:
+
 1. Create a PostgreSQL database. The connecting user must be able to create a role (`app_rt`); migrations do this once.
 2. Set the variables above in your host.
-3. `npm ci && npm run build`, then `npm run db:migrate` and `npm start`. Run it from this folder: migrations are read from `db/migrations` at runtime. On serverless hosts, make sure that folder is included in the deployment (`outputFileTracingIncludes`).
+3. `npm ci && npm run build`, then `npm run db:migrate` and `npm start`. Migrations no longer run on their own against a real database. Run it from this folder: migrations are read from `db/migrations` at runtime. On serverless hosts, make sure that folder is included in the deployment (`outputFileTracingIncludes`).
 4. `npm run admin:create -- leader@domain "Name"` against the production database.
 5. Serve over HTTPS only. Session cookies are `Secure` in production.
 6. Schedule `npm run retention` daily, and configure database backups.
@@ -49,10 +54,31 @@ Copy `.env.example` to `.env`.
 - [ ] Email provider configured. Without it, nobody who signs up can confirm their address or apply.
 - [ ] Privacy, Terms, Applicant Privacy and Accessibility pages written, legally reviewed and marked approved (they ship as labelled drafts).
 - [ ] Organization structure reviewed, then switched from "Proposed" to "Approved" (Admin → Content).
-- [ ] Public profiles approved. Liam is seeded **hidden**; tick the approval box under Admin → Content → Public profiles to show the name. `/team` appears only when someone is approved.
+- [ ] Liam, Yukon and Quassit are happy to be named. Their names are shown on the chart, departments, roles and `/team`. Change that under Admin → Content → Public profiles.
 - [ ] Planned/active status of each role confirmed.
 - [ ] Contact inbox assigned to someone.
 - [ ] Legal review before any unpaid or community-contribution activity is published.
+
+## Support and staff
+
+- **People needing help** go to `/help` (short link for Discord). No account. They get a private ticket page to reply on.
+- **Support staff** work in `/staff/tickets`: reply, ask for logs, leave private notes, send a bug to the developer, mark as solved.
+- **The developer** sees only tickets sent to them, in `/staff/bugs`. Their answer goes back to support as a private note.
+- **Managers** use `/staff/team`: add someone, upload their contract, approve the signed copy, finish onboarding. Finishing is what lets that person open tickets.
+
+"People helped" counts each Discord username once per staff member, from solved tickets.
+
+Staff sign in with Discord, and their server role decides what they get:
+
+| Staff role | Opens |
+|---|---|
+| Owner | Tickets, bugs, team |
+| Lead Developer | Bugs sent by support |
+| Head of Operations, Head of Staff | Tickets, team and contracts |
+| Support Staff, BSS Helpers and their leads | Tickets, once onboarding is finished |
+| Any other mapped role | The staff area and their own page |
+
+Roles are checked each time someone signs in, and sessions last 12 hours, so losing a Discord role can take up to 12 hours to count. To cut someone off at once, use **Staff → Team → Remove from team**. Anyone who can hand out these roles in Discord can give access to tickets and contracts. No Discord token is stored. Careers admin access is still given by hand under **Admin → Permissions**.
 
 ## How it is organized
 
@@ -82,7 +108,9 @@ An assigned reviewer can read and annotate that application even outside their d
 - Nonce-based CSP, HSTS, frame denial, `noindex` and `no-store` on private pages.
 - Input validated with Zod on the server; React escapes output; CSV export neutralizes spreadsheet formulas.
 - Audit log is append-only for the application role and records no note text, messages or answers.
-- No file uploads. Applicants give links.
+- Uploads: tickets take pictures and text logs, onboarding takes PDFs and pictures. Types are checked from the file's contents, logs are masked before saving, and files are served sandboxed. They are stored in the database.
+- A ticket is opened with a secret link, stored hashed. Anyone holding the link can read that ticket.
+- Contracts can be opened by their owner and people with `staff.manage`. Each time someone else opens one, it is logged.
 - Applicants can withdraw and delete their account; `npm run retention` removes old finished applications.
 
 Known limits:

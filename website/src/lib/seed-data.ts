@@ -20,7 +20,7 @@ export const departments: {
     summary: "Keeps departments coordinated and working together.",
     description: "Operations coordinates staff management, community and marketing, and resolves issues that cross departments.",
     why: "Without a single point of coordination, problems that span teams have no owner.",
-    responsibilities: ["Coordinate departments", "Monitor how the organization is performing", "Resolve cross-department issues", "Escalate significant concerns to the Founder / CEO"],
+    responsibilities: ["Coordinate departments", "Monitor how the organization is performing", "Resolve cross-department issues", "Escalate significant concerns to the Owner"],
     skills: ["Organization", "Written communication", "Prioritization", "Sound judgment"],
     collaboration: "Works with Engineering leadership on releases and incidents, and with the leads of every operational team.",
     progression: "Operations leadership is normally informed by experience leading a department. It is not an automatic step.",
@@ -109,12 +109,12 @@ const planned = "This position is planned. Training and progression will be defi
 
 // flags: L leadership, T technical, C community-facing, E entry-level or training
 export const roles: Seed[] = [
-  { title: "Founder / CEO", slug: "founder-ceo", dept: null, category: "executive", flags: "L",
+  { title: "Owner", slug: "founder-ceo", dept: null, category: "executive", flags: "L",
     description: "Sets the direction of the project and holds final responsibility for it.",
     responsibilities: ["Set direction and priorities", "Oversee Engineering and Operations leadership", "Make final decisions on escalated matters"],
     skills: ["Leadership", "Decision making"], authority: "Final decision on organizational matters.",
     training: "Not applicable.", growth: "Executive role.", collaborates: "Engineering leadership and the Head of Operations." },
-  { title: "Developer / Lead Developer", slug: "lead-developer", dept: "engineering", category: "engineering", flags: "LT", reportsTo: "founder-ceo",
+  { title: "Lead Developer", slug: "lead-developer", dept: "engineering", category: "engineering", flags: "LT", reportsTo: "founder-ceo",
     description: "Leads technical development of Revolution Macro and coordinates the people who build it.",
     responsibilities: ["Lead technical development", "Coordinate software architecture", "Oversee development quality", "Coordinate junior developers", "Maintain technical documentation", "Oversee approved release processes", "Coordinate technical issues with Operations and Support"],
     skills: ["Software architecture", "Code review", "Debugging", "Git", "Technical communication"],
@@ -145,10 +145,10 @@ export const roles: Seed[] = [
     training: planned, growth: planned, collaborates: "Lead Developer, Support." },
   { title: "Head of Operations", slug: "head-of-operations", dept: "operations", category: "executive", flags: "L", reportsTo: "founder-ceo",
     description: "Oversees operational coordination so that departments work effectively together.",
-    responsibilities: ["Oversee operational coordination", "Ensure departments work effectively together", "Monitor organizational performance", "Resolve cross-department operational issues", "Escalate significant concerns to the Founder / CEO"],
+    responsibilities: ["Oversee operational coordination", "Ensure departments work effectively together", "Monitor organizational performance", "Resolve cross-department operational issues", "Escalate significant concerns to the Owner"],
     skills: ["Leadership", "Organization", "Judgment", "Communication"],
     authority: "Operational coordination across departments.",
-    training: "Handover and orientation with the Founder / CEO.",
+    training: "Handover and orientation with the Owner.",
     growth: byNeed, collaborates: "Head of Staff, Community Manager, Marketing Lead and Engineering leadership." },
   { title: "Head of Staff", slug: "head-of-staff", dept: "staff", category: "leadership", flags: "L", reportsTo: "head-of-operations",
     description: "Oversees the staff team: recruitment, training, standards and department leadership.",
@@ -276,7 +276,7 @@ export const faqs: { q: string; a: string; dept?: string }[] = [
 const draft = "DRAFT: placeholder for administrator review. This is not a finalized legal policy.\n\n";
 
 export const pages = [
-  { slug: "privacy", title: "Privacy Policy", body: draft + "What this site stores\n- Account details: email, display name and a password hash.\n- Applications you submit and messages about them.\n- Messages sent through the contact form.\n- Security records: sessions, rate-limit counters and an audit log of administrative actions.\n\nCookies\nOne essential sign-in cookie. No analytics or advertising cookies.\n\nTo be completed by an administrator\n- Who operates the site and how to contact them\n- Legal basis for processing\n- Service providers\n- Retention periods\n- Your rights and how to use them" },
+  { slug: "privacy", title: "Privacy Policy", body: draft + "What this site stores\n- Account details: email, display name and a password hash.\n- Applications you submit and messages about them.\n- Messages sent through the contact form.\n- Support tickets: your Discord username, what you write, pictures and logs, and an email address if you give one. Support staff and the developer can read them. Usernames, emails, IP addresses and tokens found in logs are hidden before saving. A ticket's contents are erased 30 days after it is solved.\n- For staff: Discord ID, username and staff roles in our server (read at sign-in; no Discord token is kept), signed contracts and how many tickets they solved. Only that person and staff management can open contracts.\n- Security records: sessions, rate-limit counters and an audit log of administrative actions.\n\nCookies\nOne essential sign-in cookie. No analytics or advertising cookies.\n\nTo be completed by an administrator\n- Who operates the site and how to contact them\n- Legal basis for processing\n- Service providers\n- Retention periods\n- Your rights and how to use them" },
   { slug: "terms", title: "Terms of Use", body: draft + "To be completed by an administrator\n- Who operates the site\n- Acceptable use\n- Accounts\n- Ownership of content\n- Changes to these terms" },
   { slug: "applicant-privacy", title: "Applicant Privacy Notice", body: draft + "What we ask for\nName, email, relevant experience, motivation, availability and answers to role questions. Discord username and portfolio links are optional.\n\nWhat we never ask for\nGovernment identification, social security numbers, banking details, passwords (other than the one for your account here) or Discord tokens.\n\nWho sees it\nOnly authorized reviewers for the relevant department. Internal review notes are not shown to applicants.\n\nDecisions\nPeople make decisions. Applications are not automatically rejected by an AI assessment.\n\nYour choices\nYou can withdraw an application or delete your account.\n\nTo be completed by an administrator\n- Controller and contact\n- Retention period\n- Rights and complaints" },
   { slug: "accessibility", title: "Accessibility", body: draft + "The site aims to meet WCAG 2.2 AA. It supports keyboard navigation, visible focus, reduced motion and a table alternative to the organization chart.\n\nIt has not had an independent accessibility audit. If something does not work for you, use the Contact page.\n\nTo be completed by an administrator\n- Conformance statement\n- Known limitations\n- Contact route and response expectations" },

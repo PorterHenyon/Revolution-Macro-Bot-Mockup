@@ -3,6 +3,7 @@ import { DeptIcon } from "@/components/dept";
 import { ListingForm } from "@/components/AdminForms";
 import { EmptyState, StatusBadge } from "@/components/ui";
 import { asUser } from "@/lib/db";
+import { HIRING } from "@/lib/labels";
 import { LISTING_SELECT, getOrg, type Listing } from "@/lib/queries";
 import { requireStaff } from "@/lib/session";
 import { date } from "@/lib/view";
@@ -10,7 +11,8 @@ import { date } from "@/lib/view";
 export default async function Listings() {
   const user = await requireStaff("listings.manage");
   const listings = await asUser(user.id, (tx) => tx.query<Listing>(`${LISTING_SELECT} where app_can('listings.manage', d.id) order by l.id desc`));
-  const { roles } = await getOrg();
+  const { roles, departments } = await getOrg();
+  const hiring = new Set<number | null>(departments.filter((d) => HIRING.includes(d.slug)).map((d) => d.id));
   return (
     <div className="space-y-6">
       <h1 className="!text-2xl">Job listings</h1>
@@ -29,7 +31,7 @@ export default async function Listings() {
       </ul>
       <details className="card">
         <summary className="cursor-pointer font-medium">New listing</summary>
-        <div className="mt-4 max-w-3xl"><p className="mb-4 text-sm text-muted">Only create a listing for a position leadership has approved. It starts as a private draft.</p><ListingForm roles={roles} /></div>
+        <div className="mt-4 max-w-3xl"><p className="mb-4 text-sm text-muted">Only create a listing for a position leadership has approved. It starts as a private draft.</p><ListingForm roles={roles.filter((r) => hiring.has(r.department_id))} /></div>
       </details>
     </div>
   );

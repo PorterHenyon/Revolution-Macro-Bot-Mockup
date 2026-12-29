@@ -47,9 +47,9 @@ beforeAll(async () => {
 });
 
 describe("public data", () => {
-  it("shows no listings until published, and hides unapproved people", async () => {
+  it("shows no listings until published, and only the people named for the chart", async () => {
     expect(await getListings()).toHaveLength(0);
-    expect(await getPeople()).toHaveLength(0);
+    expect((await getPeople()).map((p) => p.display_name)).toEqual(["Liam", "Liam", "Yukon", "Quassit"]);
     await expect(apps.submitApplication(alice, modListing, input)).rejects.toThrow(/no longer accepting/);
     await admin.transitionListing(founder.id, modListing, "publish");
     await admin.transitionListing(founder.id, supportListing, "publish");

@@ -4,6 +4,7 @@ import { isProd } from "./env";
 export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 
 export async function sendEmail(to: string, subject: string, text: string): Promise<boolean> {
+  if (to.endsWith(".invalid")) return false; // made by Discord sign-in, there is no mailbox
   if (!emailConfigured()) {
     if (!isProd()) console.log(`\n--- email (not sent, no provider configured) ---\nTo: ${to}\nSubject: ${subject}\n\n${text}\n---\n`);
     return false;

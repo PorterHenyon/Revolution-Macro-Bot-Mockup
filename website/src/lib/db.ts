@@ -29,37 +29,62 @@ function lock(dir: string) {
   process.once("exit", () => { try { unlinkSync(file); } catch {} });
 }
 
+/** Cloudflare Workers may not share a connection between requests, so nothing is pooled or cached there. */
+export const onWorkers = () => globalThis.navigator?.userAgent === "Cloudflare-Workers";
+
+type PgClient = { query(sql: string, params?: unknown[]): Promise<{ rows: unknown[] }> };
+
+async function inTransaction<T>(client: PgClient, fn: (tx: Tx) => Promise<T>) {
+  try {
+    await client.query("begin");
+    const result = await fn({
+      query: async <R>(sql: string, params: unknown[] = []) => (await client.query(sql, params)).rows as R[],
+      exec: async (sql) => { await client.query(sql); },
+    });
+    await client.query("commit");
+    return result;
+  } catch (err) {
+    await client.query("rollback").catch(() => {}); // the connection may be gone; report the original error
+    throw err;
+  }
+}
+
+async function postgres(url: string): Promise<Driver> {
+  const { default: pg } = await import("pg");
+  const options = { connectionString: url, ssl: process.env.DATABASE_SSL_NO_VERIFY === "1" ? { rejectUnauthorized: false } : undefined };
+  if (onWorkers()) {
+    return {
+      async transaction(fn) {
+        const client = new pg.Client(options);
+        let done = false;
+        // Closing the socket interrupts its pending read, which is reported as an error. Failed queries still reject.
+        client.on("error", (err) => { if (!done) console.error("Database connection error:", err.message); });
+        await client.connect();
+        try { return await inTransaction(client, fn); } finally { done = true; await client.end(); }
+      },
+      close: async () => {},
+    };
+  }
+  const pool = new pg.Pool({ ...options, max: 10 });
+  // Without a listener, a dropped idle connection would stop the whole server.
+  pool.on("error", (err) => console.error("Idle database connection lost:", err.message));
+  return {
+    async transaction(fn) {
+      const client = await pool.connect();
+      try { return await inTransaction(client, fn); } finally { client.release(); }
+    },
+    close: () => pool.end(),
+  };
+}
+
 async function open(): Promise<Driver> {
   const url = process.env.DATABASE_URL;
   let driver: Driver;
   if (url) {
-    const { default: pg } = await import("pg");
-    const pool = new pg.Pool({
-      connectionString: url,
-      max: 10,
-      ssl: process.env.DATABASE_SSL_NO_VERIFY === "1" ? { rejectUnauthorized: false } : undefined,
-    });
-    driver = {
-      async transaction(fn) {
-        const client = await pool.connect();
-        try {
-          await client.query("begin");
-          const result = await fn({
-            query: async <T>(sql: string, params: unknown[] = []) => (await client.query(sql, params)).rows as T[],
-            exec: async (sql) => { await client.query(sql); },
-          });
-          await client.query("commit");
-          return result;
-        } catch (err) {
-          await client.query("rollback");
-          throw err;
-        } finally {
-          client.release();
-        }
-      },
-      close: () => pool.end(),
-    };
+    // A real database is migrated once per deployment with `npm run db:migrate`, not while serving requests.
+    return postgres(url);
   } else {
+    if (onWorkers()) throw new Error("DATABASE_URL is not set. Add it as a secret on the Worker.");
     const { PGlite } = await import("@electric-sql/pglite");
     const dir = process.env.PGLITE_DIR || path.join(process.cwd(), ".data", "pg");
     const memory = dir === "memory://";
@@ -101,7 +126,8 @@ async function migrate(driver: Driver) {
   });
 }
 
-function driver() {
+function driver(): Promise<Driver> {
+  if (onWorkers()) return open();
   g.__rmDb ??= open().catch((err) => {
     g.__rmDb = undefined;
     throw err;
@@ -124,6 +150,11 @@ export async function asUser<T>(userId: string | null, fn: (tx: Tx) => Promise<T
     await tx.query("select set_config('app.user_id', $1, true)", [userId ?? ""]);
     return fn(tx);
   });
+}
+
+/** Applies new migrations and seeds an empty database. Safe to run repeatedly. */
+export async function migrateNow() {
+  await migrate(await driver()); // the local database is already migrated on open; this is then a no-op
 }
 
 export async function closeDb() {

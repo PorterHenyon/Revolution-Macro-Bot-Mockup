@@ -18,12 +18,24 @@ export const PERMISSIONS: Record<string, string> = {
   "messages.view": "Read contact messages",
   "audit.view": "View the audit history",
   "users.manage": "Grant and remove permissions",
+  "support.tickets": "Answer support tickets",
+  "support.bugs": "Receive bugs and logs sent by support",
+  "staff.manage": "Add staff, handle their contracts and see everyone's stats",
 };
+/** Work outside recruitment. These open the staff area, not the careers admin. */
+export const TEAM_PERMISSIONS = ["support.tickets", "support.bugs", "staff.manage"];
+export const HIRING = ["support", "bss-helpers"];
 /** Starting points only. Every grant can be adjusted individually; none is implied by a Discord role. */
 export const PRESETS: Record<string, { label: string; scoped: boolean; permissions: string[] }> = {
-  founder: { label: "Founder / CEO (full access)", scoped: false, permissions: Object.keys(PERMISSIONS) },
-  operations: { label: "Head of Operations", scoped: false, permissions: ["org.manage", "listings.manage", "applications.review", "applications.decide", "applications.message", "applications.export", "messages.view", "audit.view"] },
+  founder: { label: "Owner (full access)", scoped: false, permissions: Object.keys(PERMISSIONS) },
+  operations: { label: "Head of Operations", scoped: false, permissions: ["org.manage", "listings.manage", "applications.review", "applications.decide", "applications.message", "applications.export", "messages.view", "audit.view", "support.tickets", "staff.manage"] },
+  staff_manager: { label: "Staff manager (tickets, onboarding and contracts)", scoped: false, permissions: ["support.tickets", "staff.manage"] },
+  developer: { label: "Developer (bugs sent by support)", scoped: false, permissions: ["support.bugs"] },
   head_of_staff: { label: "Head of Staff (grant per staff department)", scoped: true, permissions: ["listings.manage", "applications.review", "applications.decide", "applications.message", "messages.view"] },
   department_head: { label: "Department head", scoped: true, permissions: ["applications.review", "applications.decide", "applications.message", "messages.view"] },
   recruiter: { label: "Recruiter (read and note only)", scoped: true, permissions: ["applications.review"] },
 };
+export const CATEGORIES: Record<string, string> = {
+  setup: "Installing or setting up", bug: "Something is broken", account: "Pro, licence or account", game: "Bee Swarm question", other: "Something else",
+};
+export const BUG_STATUS = { new: "New", in_progress: "Working on it", needs_info: "Needs more info", fixed: "Fixed", wont_fix: "Won't fix" } as const;

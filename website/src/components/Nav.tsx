@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 const LINKS = [
   { href: "/", label: "Overview" }, { href: "/organization", label: "Organization" }, { href: "/departments", label: "Departments" },
-  { href: "/roles", label: "Roles" }, { href: "/careers", label: "Careers" }, { href: "/community-contributions", label: "Community Contributions" }, { href: "/faq", label: "FAQ" },
+  { href: "/roles", label: "Roles" }, { href: "/careers", label: "Careers" }, { href: "/community-contributions", label: "Contribute" }, { href: "/faq", label: "FAQ" },
 ];
 
 function useActive() {
@@ -20,14 +20,14 @@ export function NavLinks() {
       {LINKS.map((l) => (
         <Link key={l.href} href={l.href} aria-current={active(l.href) ? "page" : undefined}
           className={`rounded-full border px-2.5 py-1.5 text-[13px] whitespace-nowrap transition-colors ${active(l.href) ? "border-line bg-surface text-fg" : "border-transparent text-muted hover:text-fg"}`}>
-          {l.label === "Community Contributions" ? <><span className="xl:hidden">Contribute</span><span className="hidden xl:inline">{l.label}</span></> : l.label}
+          {l.label}
         </Link>
       ))}
     </nav>
   );
 }
 
-export function MobileNav({ extra }: { extra: { href: string; label: string }[] }) {
+export function MobileNav({ extra, children }: { extra: { href: string; label: string }[]; children?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const active = useActive();
   const path = usePathname();
@@ -45,6 +45,7 @@ export function MobileNav({ extra }: { extra: { href: string; label: string }[] 
               {l.label}
             </Link>
           ))}
+          <div className="px-3 pt-2 sm:hidden">{children}</div>
         </nav>
       )}
     </div>

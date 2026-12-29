@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { EmptyState, JobListingCard, RoleCard, type Tone } from "./ui";
+import { EmptyState, JobListingCard } from "./ui";
 import type { Listing, Role } from "@/lib/queries";
 import { ENGAGEMENT } from "@/lib/labels";
 
@@ -21,26 +21,6 @@ export function FilterBar({ q, onQ, placeholder, selects, onReset }: {
       ))}
       <button type="button" className="btn" onClick={onReset}>Reset</button>
     </form>
-  );
-}
-
-export type DirectoryRole = { role: Role; dept: string; status: { label: string; tone: Tone }; tags: string[] };
-
-export function RoleDirectory({ items }: { items: DirectoryRole[] }) {
-  const [q, setQ] = useState(""), [dept, setDept] = useState(""), [tag, setTag] = useState("");
-  const shown = useMemo(() => items.filter((i) =>
-    (!dept || i.dept === dept) && (!tag || i.tags.includes(tag)) &&
-    `${i.role.title} ${i.role.description} ${i.dept}`.toLowerCase().includes(q.trim().toLowerCase())), [items, q, dept, tag]);
-  return (
-    <>
-      <FilterBar q={q} onQ={setQ} placeholder="Role title or description" onReset={() => { setQ(""); setDept(""); setTag(""); }} selects={[
-        { label: "Department", value: dept, set: setDept, options: [...new Set(items.map((i) => i.dept))].map((d) => [d, d]) },
-        { label: "Filter", value: tag, set: setTag, options: ["Leadership", "Technical", "Community-facing", "Entry-level or training", "Paid", "Planned", "Currently open"].map((t) => [t, t]) },
-      ]} />
-      <p role="status" className="mb-3 text-sm text-muted">{shown.length} of {items.length} roles</p>
-      {shown.length ? <div className="grid-cards">{shown.map((i) => <RoleCard key={i.role.id} role={i.role} dept={i.dept} status={i.status} />)}</div>
-        : <EmptyState title="No matching roles found." />}
-    </>
   );
 }
 

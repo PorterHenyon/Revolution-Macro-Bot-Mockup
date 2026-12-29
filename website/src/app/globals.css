@@ -27,16 +27,14 @@
   :target { scroll-margin-top: 5rem; }
 }
 
-@utility hero { background-image: radial-gradient(circle, rgb(116 200 255 / 0.13) 1px, transparent 1.5px), radial-gradient(ellipse at 50% 55%, #102b53, #050915 72%); background-size: 14px 14px, 100% 100%; }
-@utility gradient-text { background-image: linear-gradient(100deg, #74c8ff, #5288ff 75%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @utility wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
-@utility eyebrow { @apply font-mono text-xs uppercase tracking-[0.18em] text-muted; }
+@utility eyebrow { @apply text-sm text-muted; }
 @utility lede { @apply text-muted text-base sm:text-lg leading-relaxed max-w-2xl; }
 @utility card { @apply rounded-xl border border-line bg-surface p-5; }
 @utility card-link { @apply card block transition-colors hover:border-line2 hover:bg-[#1f1f23]; }
 @utility grid-cards { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full border border-line2 bg-transparent px-4 py-2 text-sm font-medium cursor-pointer transition-colors hover:bg-surface disabled:opacity-50 disabled:cursor-not-allowed; }
-@utility btn-primary { @apply btn border-accent bg-accent text-white hover:bg-[#1854b5]; box-shadow: 0 8px 28px -10px rgb(31 97 255 / 0.8); }
+@utility btn { @apply inline-flex whitespace-nowrap items-center justify-center gap-2 rounded-full border border-line2 bg-transparent px-4 py-2 text-sm font-medium cursor-pointer transition-colors hover:bg-surface disabled:opacity-50 disabled:cursor-not-allowed; }
+@utility btn-primary { @apply btn border-accent bg-accent text-white hover:bg-[#1854b5]; }
 @utility btn-sm { @apply px-3 py-1.5 text-xs; }
 @utility link { @apply underline underline-offset-4 decoration-line2 hover:decoration-accent-hi; }
 @utility input { @apply w-full rounded-lg border border-line2 bg-bg2 px-3 py-2 text-sm text-fg placeholder:text-muted; }

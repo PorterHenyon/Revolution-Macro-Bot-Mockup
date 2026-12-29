@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { attempt, type ActionState } from "@/lib/action";
 import * as accounts from "@/lib/services/accounts";
-import { clearSession, clientId, sessionToken, setSession } from "@/lib/session";
+import { clearSession, clientId, isTeam, sessionToken, setSession } from "@/lib/session";
 import { rateLimit } from "@/lib/ratelimit";
 import { emailConfigured } from "@/lib/email";
 import { isProd } from "@/lib/env";
@@ -13,14 +13,16 @@ const s = (f: FormData, k: string) => String(f.get(k) ?? "");
 const safeNext = (n: string) => (/^\/(?!\/)[\w\-./?=&%]*$/.test(n) ? n : "/account/applications");
 
 export async function signInAction(_: ActionState, f: FormData): Promise<ActionState> {
+  let home = "";
   const result = await attempt("", async () => {
     const client = await clientId();
     await rateLimit("login-client", client, client === "unknown" ? 200 : 30, 900);
     const { token, maxAge } = await accounts.signIn(s(f, "email"), s(f, "password"), s(f, "code"));
     await setSession(token, maxAge);
+    if (!s(f, "next") && isTeam(await accounts.userForToken(token))) home = "/staff";
   });
   if (result?.error) return result;
-  redirect(safeNext(s(f, "next")));
+  redirect(home || safeNext(s(f, "next")));
 }
 
 export async function signUpAction(_: ActionState, f: FormData) {
@@ -42,7 +44,7 @@ export async function forgotAction(_: ActionState, f: FormData) {
   return attempt("If an account exists for that address, a reset link has been sent.", () => accounts.requestReset(s(f, "email")));
 }
 export async function resetAction(_: ActionState, f: FormData) {
-  return attempt("Password changed. All other sessions were signed out.", async () => {
+  return attempt("Password saved. Sign in to continue. Other devices were signed out.", async () => {
     z.string().min(1).parse(s(f, "token"));
     await accounts.resetPassword(s(f, "token"), s(f, "password"));
   });

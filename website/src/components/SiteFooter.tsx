@@ -3,7 +3,7 @@ import Link from "next/link";
 const cols: [string, [string, string][]][] = [
   ["Organization", [["/organization", "Structure"], ["/departments", "Departments"], ["/roles", "Roles"]]],
   ["Careers", [["/careers", "Openings"], ["/careers/progression", "Progression"], ["/recruitment", "Recruitment process"], ["/community-contributions", "Community contributions"]]],
-  ["Information", [["/faq", "FAQ"], ["/contact", "Contact"], ["/accessibility", "Accessibility"]]],
+  ["Help", [["/support", "Get support"], ["/faq", "FAQ"], ["/contact", "Contact"], ["/accessibility", "Accessibility"]]],
   ["Legal", [["/privacy", "Privacy Policy"], ["/terms", "Terms of Use"], ["/applicant-privacy", "Applicant Privacy Notice"]]],
 ];
 

@@ -22,7 +22,7 @@ export default async function Users() {
       <section className="max-w-xl space-y-3">
         <h2>Grant access</h2>
         <ActionForm action={grantAction} submit="Grant">
-          <Field label="Account email" name="email" type="email" required hint="The person must have registered and confirmed this address." />
+          <Field label="Email or Discord username" name="email" required hint="They must have signed in here once." />
           <Select name="preset" label="Preset" options={[...Object.entries(PRESETS).map(([k, p]): [string, string] => [k, p.label]), ["custom", "Single permission (choose below)"]]} />
           <Select name="permission" label="Single permission" blank="—" options={Object.entries(PERMISSIONS)} />
           <Select name="departmentId" label="Department" blank="All departments" options={departments.map((d) => [d.id, d.name])} />

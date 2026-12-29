@@ -14,6 +14,7 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
     <>
       <PageHeader title="Contact">Choose the department closest to your question. Only authorized people for that department can read it.</PageHeader>
       <div className="wrap max-w-xl space-y-4 py-8">
+        <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm">Problem with the macro? <Link className="link" href="/support">Get help here</Link> instead. It's faster.</p>
         {settings.contact_email && <p className="text-sm text-muted">Email: <a className="link text-fg" href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a></p>}
         <ActionForm action={contactAction} submit="Send message" resetOnOk>
           <div>

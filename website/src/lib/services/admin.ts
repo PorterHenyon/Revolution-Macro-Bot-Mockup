@@ -2,7 +2,7 @@ import { z } from "zod";
 import { asSystem, asUser, type Tx } from "../db";
 import { audit } from "../audit";
 import { forbidden, UserError } from "../errors";
-import { PERMISSIONS, PRESETS } from "../labels";
+import { PERMISSIONS, PRESETS, TEAM_PERMISSIONS } from "../labels";
 import { LISTING_SELECT, type Listing } from "../queries";
 
 // Every function takes the acting user's id and runs under row-level security.
@@ -144,8 +144,8 @@ async function requireUserAdmin(actorId: string) {
 export async function listStaffAccounts(actorId: string) {
   await requireUserAdmin(actorId);
   return asSystem((tx) => tx.query<{ grant_id: number; user_id: string; email: string; name: string; mfa: boolean; permission: string; department: string | null }>(
-    `select p.id as grant_id, u.id as user_id, u.email, u.display_name as name, u.totp_enabled as mfa, p.permission, d.name as department
-     from user_permissions p join users u on u.id = p.user_id left join departments d on d.id = p.department_id order by u.email, p.permission, d.name`));
+    `select p.id as grant_id, u.id as user_id, coalesce(case when u.email like '%@discord.invalid' then '@' || s.discord end, u.email) as email, u.display_name as name, u.totp_enabled or u.discord_mfa as mfa, p.permission, d.name as department
+     from user_permissions p join users u on u.id = p.user_id left join staff_profiles s on s.user_id = u.id left join departments d on d.id = p.department_id order by u.email, p.permission, d.name`));
 }
 
 export async function grantPreset(actorId: string, input: { email: string; preset: string; permission?: string; departmentId: number | null }) {
@@ -155,15 +155,19 @@ export async function grantPreset(actorId: string, input: { email: string; prese
   if (!permissions) throw new UserError("Choose a preset or a permission.");
   if (preset?.scoped && !input.departmentId) throw new UserError("Choose a department for this preset.");
   const departmentId = preset && !preset.scoped ? null : input.departmentId;
-  const [target] = await asSystem((tx) => tx.query<{ id: string; verified: boolean }>(
-    "select id, email_verified_at is not null as verified from users where email = $1", [input.email.trim().toLowerCase()]));
-  if (!target) throw new UserError("No account uses that email. The person needs to register first.");
+  const who = input.email.trim().toLowerCase().replace(/^@/, "");
+  const found = await asSystem((tx) => tx.query<{ id: string; verified: boolean }>(
+    `select u.id, u.email_verified_at is not null or u.discord_id is not null as verified from users u left join staff_profiles p on p.user_id = u.id
+     where u.email = $1 or (u.discord_id is not null and lower(p.discord) = $1)`, [who]));
+  if (!found.length) throw new UserError("No account matches. The person needs to sign in once first.");
+  if (found.length > 1) throw new UserError("More than one account matches that name. Ask them to sign in with Discord again.");
+  const [target] = found;
   if (!target.verified) throw new UserError("That account has not confirmed its email address.");
   await asSystem(async (tx) => {
     for (const permission of permissions) {
       // users.manage and audit.view only make sense organisation-wide.
-      const dept = permission === "users.manage" || permission === "audit.view" ? null : departmentId;
-      await tx.query("insert into user_permissions (user_id, permission, department_id) values ($1,$2,$3) on conflict do nothing", [target.id, permission, dept]);
+      const dept = ["users.manage", "audit.view", ...TEAM_PERMISSIONS].includes(permission) ? null : departmentId;
+      await tx.query("insert into user_permissions (user_id, permission, department_id) values ($1,$2,$3) on conflict (user_id, permission, coalesce(department_id, 0)) do update set source = 'manual'", [target.id, permission, dept]);
     }
     await audit(tx, actorId, "permissions.granted", "user", target.id, { permissions, departmentId });
   });

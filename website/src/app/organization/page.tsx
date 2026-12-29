@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { OrganizationalTree, type OrgNode } from "@/components/OrganizationalTree";
 import { PageHeader, StatusBadge } from "@/components/ui";
-import { getListings, getOrg } from "@/lib/queries";
+import { getListings, getOrg, getPeople } from "@/lib/queries";
 import { classificationLabel, deptName, discordLabel, isCurrent, roleStatus } from "@/lib/view";
 
 export const metadata: Metadata = { title: "Organization", description: "The Revolution Macro organization chart: roles, departments and reporting lines." };
 
 export default async function Organization() {
-  const [{ departments, roles, settings }, listings] = await Promise.all([getOrg(), getListings()]);
+  const [{ departments, roles, settings }, listings, people] = await Promise.all([getOrg(), getListings(), getPeople()]);
   // Only public fields are sent to the browser.
   const nodes: OrgNode[] = roles.filter((r) => r.status !== "inactive" || r.kind === "role").map((r) => {
     const status = roleStatus(r, listings);
@@ -20,14 +20,15 @@ export default async function Organization() {
       isArea: r.kind === "area", status: isCurrent(r) ? r.status : "inactive", tone: status.tone, statusLabel: status.label,
       overview: r.description, responsibilities: r.responsibilities, authority: r.authority, skills: r.required_skills, progression: r.growth,
       classification: classificationLabel(r), discord: discordLabel(r), openingSlug: status.open[0]?.slug ?? null,
+      people: people.filter((p) => p.public_role_id === r.id).map((p) => p.display_name),
     };
   });
   const proposed = settings.structure_status !== "approved";
 
   return (
     <>
-      <PageHeader wide eyebrow="Organization" title="How the team is organized">
-        Who leads each area, who reports to whom and what each role covers. Select any role for details.
+      <PageHeader wide title="How the team is organized">
+        Liam is the owner and lead developer. Yukon runs operations and Quassit runs the staff team. Select any role for details.
       </PageHeader>
       <div className="wrap max-w-[100rem] space-y-4 py-8">
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted">

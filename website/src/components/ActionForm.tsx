@@ -3,13 +3,16 @@ import { startTransition, useActionState, useEffect, useRef } from "react";
 import type { ActionState } from "@/lib/action";
 
 /** A plain form wired to a server action, with its result announced and the input kept after an error. */
-export function ActionForm({ action, submit, children, className = "space-y-4", buttonClass = "btn-primary", resetOnOk = false }: {
+export function ActionForm({ action, submit, children, className = "space-y-4", buttonClass = "btn-primary", resetOnOk = false, onOk }: {
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
-  submit: string; children?: React.ReactNode; className?: string; buttonClass?: string; resetOnOk?: boolean;
+  submit: string; children?: React.ReactNode; className?: string; buttonClass?: string; resetOnOk?: boolean; onOk?: () => void;
 }) {
   const [state, run, pending] = useActionState(action, undefined);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state?.ok && resetOnOk) form.current?.reset(); }, [state, resetOnOk]);
+  const done = useRef(onOk);
+  useEffect(() => { done.current = onOk; });
+  useEffect(() => { if (state?.ok) done.current?.(); }, [state]);
   return (
     <form ref={form} className={className}
       onSubmit={(e) => {
@@ -20,7 +23,7 @@ export function ActionForm({ action, submit, children, className = "space-y-4", 
       }}>
       {children}
       {state?.error && <p role="alert" className="rounded-md border border-danger px-3 py-2 text-sm"><strong>Error: </strong>{state.error}</p>}
-      {state?.ok && <p role="status" className="rounded-md border border-ok/60 px-3 py-2 text-sm">{state.ok}</p>}
+      {state?.ok && <p role="status" className="whitespace-pre-line break-words rounded-md border border-ok/60 px-3 py-2 text-sm">{state.ok}</p>}
       <button type="submit" className={buttonClass} disabled={pending}>{pending ? "Working…" : submit}</button>
     </form>
   );

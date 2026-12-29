@@ -10,12 +10,12 @@ export default async function Team() {
   if (!people.length) notFound(); // no approved public profiles, no page
   return (
     <>
-      <PageHeader eyebrow="Team" title="Public profiles">Only people who have approved a public profile are listed.</PageHeader>
+      <PageHeader title="Team">The people running Revolution Macro.</PageHeader>
       <ul className="wrap grid-cards py-8">
-        {people.map((p) => (
+        {[...new Map(people.map((p) => [p.display_name, p])).values()].map((p) => (
           <li key={p.id} className="card">
-            <h3>{p.display_name}</h3>
-            <p className="text-sm text-muted">{roles.find((r) => r.id === p.public_role_id)?.title}</p>
+            <h2 className="!text-base">{p.display_name}</h2>
+            <p className="text-sm text-muted">{people.filter((x) => x.display_name === p.display_name).map((x) => roles.find((r) => r.id === x.public_role_id)?.title).filter(Boolean).join(" and ")}</p>
             {p.approved_public_bio && <p className="mt-2 text-sm">{p.approved_public_bio}</p>}
           </li>
         ))}

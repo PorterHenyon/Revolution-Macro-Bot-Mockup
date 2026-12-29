@@ -7,7 +7,7 @@ export function proxy(request: NextRequest) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https://revolutionmacro.com",
+    "img-src 'self' data: blob: https://revolutionmacro.com",
     "font-src 'self'",
     `connect-src 'self'${dev ? " ws:" : ""}`,
     "object-src 'none'",
@@ -20,13 +20,15 @@ export function proxy(request: NextRequest) {
   headers.set("x-nonce", nonce);
   headers.set("content-security-policy", csp);
   const res = NextResponse.next({ request: { headers } });
-  res.headers.set("Content-Security-Policy", csp);
+  // Uploaded files get a policy under which nothing in them can run.
+  const upload = /^\/(support\/t\/[^/]+\/file|staff\/file|staff\/document)\//.test(request.nextUrl.pathname);
+  res.headers.set("Content-Security-Policy", upload ? "default-src 'none'; sandbox" : csp);
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("X-Frame-Options", "DENY");
   res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   res.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   if (!dev) res.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
-  if (/^\/(admin|account|sign-|verify|reset-password|forgot-password)/.test(request.nextUrl.pathname)) {
+  if (/^\/(admin|account|auth\/|sign-|verify|reset-password|forgot-password|staff|support\/t\/)/.test(request.nextUrl.pathname)) {
     res.headers.set("X-Robots-Tag", "noindex, nofollow");
     res.headers.set("Cache-Control", "no-store");
     res.headers.set("Referrer-Policy", "no-referrer");

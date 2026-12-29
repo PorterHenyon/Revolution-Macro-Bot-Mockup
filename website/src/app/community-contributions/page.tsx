@@ -15,7 +15,7 @@ export default async function Contributions() {
   const items = await getContributions();
   return (
     <>
-      <PageHeader eyebrow="Community contributions" title="Contribute to the community">
+      <PageHeader title="Contribute to the community">
         There are different ways to support Revolution Macro. Some opportunities may be paid positions, while others may be optional community activities where legally appropriate and expressly approved.
       </PageHeader>
       <div className="wrap space-y-12 py-10">

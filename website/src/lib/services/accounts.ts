@@ -6,13 +6,13 @@ import { siteUrl } from "../env";
 import { UserError } from "../errors";
 import { rateLimit } from "../ratelimit";
 
-export const emailSchema = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.").max(254));
+export const emailSchema = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.").max(254)).refine((v) => !v.endsWith(".invalid"), "Enter a valid email address.");
 export const passwordSchema = z.string().min(12, "Use at least 12 characters.").max(200);
 const nameSchema = z.string().trim().min(1, "Enter your name.").max(80);
 
 const SESSION_HOURS = 12;
 
-async function issueToken(userId: string, kind: "verify" | "reset", hours: number) {
+export async function issueToken(userId: string, kind: "verify" | "reset", hours: number) {
   const token = newToken();
   await asSystem(async (tx) => {
     await tx.query("delete from auth_tokens where user_id = $1 and kind = $2", [userId, kind]);
@@ -80,10 +80,14 @@ export async function signIn(rawEmail: string, password: string, code: string) {
   const ok = await verifyPassword(password, user?.password_hash ?? (await dummyHash));
   if (!user || !ok) throw new UserError("Email, password or authenticator code is incorrect.");
   if (user.totp_enabled) await useTotp(user.id, user.totp_secret_enc!, code, "Email, password or authenticator code is incorrect.");
+  return startSession(user.id);
+}
+
+export async function startSession(userId: string, viaDiscord = false) {
   const token = newToken();
   await asSystem(async (tx) => {
     await tx.query("delete from sessions where expires_at < now()");
-    await tx.query("insert into sessions (token_hash, user_id, expires_at) values ($1,$2, now() + make_interval(hours => $3))", [sha256(token), user.id, SESSION_HOURS]);
+    await tx.query("insert into sessions (token_hash, user_id, expires_at, via_discord) values ($1,$2, now() + make_interval(hours => $3), $4)", [sha256(token), userId, SESSION_HOURS, viaDiscord]);
   });
   return { token, maxAge: SESSION_HOURS * 3600 };
 }
@@ -96,16 +100,20 @@ async function useTotp(userId: string, sealed: string, code: string, message: st
   if (!rows.length) throw new UserError("That code was already used. Wait for the next one.");
 }
 
-export type SessionUser = { id: string; email: string; name: string; verified: boolean; mfa: boolean; permissions: { permission: string; department_id: number | null }[] };
+/** Accounts made by Discord sign-in have no address of their own. */
+export const isDiscordOnly = (email: string) => email.endsWith("@discord.invalid");
+
+export type SessionUser = { id: string; email: string; name: string; verified: boolean; mfa: boolean; viaDiscord: boolean; discordOnly: boolean; team: "onboarding" | "active" | null; permissions: { permission: string; department_id: number | null }[] };
 
 export async function userForToken(token: string): Promise<SessionUser | null> {
   return asSystem(async (tx) => {
-    const [u] = await tx.query<{ id: string; email: string; display_name: string; email_verified_at: Date | null; totp_enabled: boolean }>(
-      `select u.id, u.email, u.display_name, u.email_verified_at, u.totp_enabled from sessions s join users u on u.id = s.user_id
+    const [u] = await tx.query<{ id: string; email: string; display_name: string; email_verified_at: Date | null; mfa: boolean; via_discord: boolean; team: "onboarding" | "active" | null }>(
+      `select u.id, u.email, u.display_name, u.email_verified_at, u.totp_enabled or (s.via_discord and u.discord_mfa) as mfa, s.via_discord, p.status as team from sessions s join users u on u.id = s.user_id
+       left join staff_profiles p on p.user_id = u.id and p.status <> 'left'
        where s.token_hash = $1 and s.expires_at > now()`, [sha256(token)]);
     if (!u) return null;
     const permissions = await tx.query<SessionUser["permissions"][number]>("select permission, department_id from user_permissions where user_id = $1", [u.id]);
-    return { id: u.id, email: u.email, name: u.display_name, verified: !!u.email_verified_at, mfa: u.totp_enabled, permissions };
+    return { id: u.id, email: u.email, name: u.display_name, verified: !!u.email_verified_at, mfa: u.mfa, viaDiscord: u.via_discord, discordOnly: isDiscordOnly(u.email), team: u.team, permissions };
   });
 }
 
@@ -131,8 +139,10 @@ export async function confirmMfa(userId: string, code: string) {
 
 export async function deleteAccount(userId: string, password: string) {
   await rateLimit("delete", userId, 5, 900);
-  const [u] = await asSystem((tx) => tx.query<{ password_hash: string }>("select password_hash from users where id = $1", [userId]));
-  if (!u || !(await verifyPassword(password, u.password_hash))) throw new UserError("Password is incorrect.");
+  const [u] = await asSystem((tx) => tx.query<{ password_hash: string; email: string }>("select password_hash, email from users where id = $1", [userId]));
+  if (u && isDiscordOnly(u.email)) {
+    if (password !== "DELETE") throw new UserError("Type DELETE to confirm.");
+  } else if (!u || !(await verifyPassword(password, u.password_hash))) throw new UserError("Password is incorrect.");
   // Applications, messages and sessions cascade. Audit entries keep only the opaque id.
   await asSystem((tx) => tx.query("delete from users where id = $1", [userId]));
 }

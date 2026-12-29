@@ -33,10 +33,9 @@ export async function seed(tx: Tx) {
     roleId.set(r.slug, row.id);
   }
 
-  // Hidden until leadership approves public identification (Admin → Content → People).
-  await tx.query("insert into people (display_name, public_role_id, public_visibility) values ('Liam', $1, false)", [
-    roleId.get("lead-developer"),
-  ]);
+  // Named publicly at the project's request. Edit or hide them under Admin → Content → Public profiles.
+  for (const [name, slug] of [["Liam", "founder-ceo"], ["Liam", "lead-developer"], ["Yukon", "head-of-operations"], ["Quassit", "head-of-staff"]])
+    await tx.query("insert into people (display_name, public_role_id, public_visibility) values ($1,$2,true)", [name, roleId.get(slug)]);
 
   for (const [i, f] of faqs.entries()) {
     await tx.query("insert into faqs (question, answer, department_id, display_order) values ($1,$2,$3,$4)", [

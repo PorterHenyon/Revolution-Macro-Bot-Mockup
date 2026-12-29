@@ -1,7 +1,8 @@
 // Deletes finished applications, handled contact messages and expired security records. Schedule daily.
 import "./env";
 import { asSystem, closeDb } from "../src/lib/db";
-import { retentionDays } from "../src/lib/env";
+import { retentionDays, supportDays } from "../src/lib/env";
+import { eraseOldTickets } from "../src/lib/services/support";
 
 const days = retentionDays();
 const counts = await asSystem(async (tx) => {
@@ -13,4 +14,5 @@ const counts = await asSystem(async (tx) => {
   return { applications: apps.length, messages: msgs.length };
 });
 console.log(`Retention (${days} days): removed ${counts.applications} applications, ${counts.messages} contact messages.`);
+console.log(`Support (${supportDays()} days after solving): erased ${await eraseOldTickets(supportDays())} tickets.`);
 await closeDb();

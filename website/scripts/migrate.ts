@@ -1,6 +1,6 @@
 import "./env";
-import { asSystem, closeDb } from "../src/lib/db";
+import { closeDb, migrateNow } from "../src/lib/db";
 
-await asSystem((tx) => tx.query("select 1"));
+await migrateNow();
 console.log("Database is migrated and seeded.");
 await closeDb();

@@ -7,7 +7,7 @@ export type OrgNode = {
   id: number; slug: string; title: string; parentId: number | null; dept: string; deptSlug: string | null; branch: string | null;
   isArea: boolean; status: string; tone: "success" | "warning" | "neutral" | "muted"; statusLabel: string;
   overview: string; responsibilities: string[]; authority: string; skills: string[]; progression: string;
-  classification: string; discord: string; openingSlug: string | null;
+  classification: string; discord: string; openingSlug: string | null; people: string[];
 };
 
 const DOT = { success: "bg-ok", warning: "bg-warn", neutral: "bg-fg", muted: "bg-line2" };
@@ -149,7 +149,7 @@ export function OrganizationalTree({ nodes }: { nodes: OrgNode[] }) {
                 <DeptIcon slug={n.deptSlug} size="h-7 w-7" />
                 <span className="min-w-0">
                   <span className="line-clamp-2 text-[13px] font-semibold leading-tight">{n.title}</span>
-                  <span className="block truncate text-[11px] text-muted">{n.branch ?? n.dept}</span>
+                  <span className={`block truncate text-[11px] ${n.people.length ? "font-medium text-accent-hi" : "text-muted"}`}>{n.people.join(", ") || (n.branch ?? n.dept)}</span>
                 </span>
               </span>
               <span className="flex items-center justify-between gap-1 text-[10px] text-muted">
@@ -161,7 +161,8 @@ export function OrganizationalTree({ nodes }: { nodes: OrgNode[] }) {
               </span>
             </button>
             {kids.length > 0 && (
-              <button type="button" tabIndex={-1} onClick={() => toggle(n.id)}
+              /* Mouse shortcut only: the tree item itself announces and toggles this with the arrow keys. */
+              <button type="button" tabIndex={-1} aria-hidden onClick={() => toggle(n.id)}
                 className="absolute -right-2 top-1/2 z-10 h-5 w-5 -translate-y-1/2 cursor-pointer rounded-full border border-line2 bg-bg text-xs leading-none text-muted hover:text-fg lg:right-auto lg:left-1/2 lg:top-full lg:-translate-x-1/2"
                 aria-label={`${open ? "Collapse" : "Expand"} ${n.title}`}>{open ? "−" : "+"}</button>
             )}
@@ -202,11 +203,12 @@ export function OrganizationalTree({ nodes }: { nodes: OrgNode[] }) {
         <div className="overflow-x-auto rounded-md border border-line">
           <table className="table">
             <caption className="sr-only">Organization roles and reporting lines</caption>
-            <thead><tr><th scope="col">Role</th><th scope="col">Department</th><th scope="col">Reports to</th><th scope="col">Status</th></tr></thead>
+            <thead><tr><th scope="col">Role</th><th scope="col">Person</th><th scope="col">Department</th><th scope="col">Reports to</th><th scope="col">Status</th></tr></thead>
             <tbody>
               {nodes.filter((n) => !dept || n.dept === dept).map((n) => (
                 <tr key={n.id}>
                   <th scope="row" className="!text-fg">{n.isArea ? n.title : <Link className="link" href={`/roles/${n.slug}`}>{n.title}</Link>}</th>
+                  <td>{n.people.join(", ") || "—"}</td>
                   <td>{n.dept}</td>
                   <td>{n.parentId != null ? byId.get(n.parentId)?.title ?? "—" : "—"}</td>
                   <td>{n.statusLabel}</td>
@@ -236,6 +238,7 @@ export function OrganizationalTree({ nodes }: { nodes: OrgNode[] }) {
 
 function Details({ node, parent, reports, onSelect, onClose }: { node: OrgNode; parent?: OrgNode; reports: OrgNode[]; onSelect: (id: number) => void; onClose: () => void }) {
   const rows: [string, React.ReactNode][] = [
+    ...(node.people.length ? [["Held by", node.people.join(", ")] as [string, React.ReactNode]] : []),
     ["Department", node.deptSlug ? <Link className="link" href={`/departments/${node.deptSlug}`}>{node.dept}</Link> : node.dept],
     ["Reports to", parent ? <button type="button" className="link cursor-pointer" onClick={() => onSelect(parent.id)}>{parent.title}</button> : "Top of the structure"],
     ["Direct reports", reports.length ? <span className="flex flex-wrap gap-x-3">{reports.map((r) => <button key={r.id} type="button" className="link cursor-pointer" onClick={() => onSelect(r.id)}>{r.title}</button>)}</span> : "None"],

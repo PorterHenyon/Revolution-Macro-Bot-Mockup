@@ -39,3 +39,13 @@ export function compensation(l: Listing) {
 
 export const workplace = (l: Listing) => [l.remote === true ? "Remote" : l.remote === false ? "On site" : null, l.location].filter(Boolean).join(" · ") || "Not specified";
 export const date = (d: Date | string | null) => (d ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(d)) : "—");
+
+export const TIERS: [string, string][] = [["Owner", "#ff7f7f"], ["Executives", "#ffbf7f"], ["Team heads", "#ffdf80"], ["Senior", "#bfff7f"], ["Staff", "#7fbfff"], ["Starting out", "#c9a7ff"]];
+/** Where a role sits, by responsibility rather than importance of the work. */
+export function tierOf(r: Role) {
+  if (r.reports_to_role_id === null) return 0;
+  if (["lead-developer", "head-of-operations", "head-of-staff"].includes(r.slug)) return 1;
+  if (r.is_leadership) return 2;
+  if (r.slug === "admin" || r.slug.startsWith("sr-")) return 3;
+  return r.is_entry_level ? 5 : 4;
+}

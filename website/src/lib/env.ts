@@ -9,3 +9,5 @@ export function authSecret(): string {
   if (isProd()) throw new Error("AUTH_SECRET must be set to at least 32 characters in production.");
   return "development-only-secret-never-use-in-production";
 }
+export const supportDays = () => Number(process.env.SUPPORT_RETENTION_DAYS) || 30;
+export const discordEnabled = () => Boolean(process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET && process.env.DISCORD_GUILD_ID && process.env.DISCORD_ROLES);
