@@ -1,6 +1,6 @@
 # Revolution Macro Careers & Organization
 
-The public organization and careers site, with applicant accounts and a recruitment administration area. It is separate from the Discord bot in the parent folder and does not share its database or secrets.
+The public organization and careers site, player support tickets, and the staff area, with applicant accounts and a recruitment administration area.
 
 Next.js (App Router), TypeScript, Tailwind CSS, PostgreSQL, Zod, React Hook Form. Accessible native elements (`dialog`, `details`, tables) are used in place of a component library.
 

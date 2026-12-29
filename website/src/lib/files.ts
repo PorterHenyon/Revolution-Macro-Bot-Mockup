@@ -17,7 +17,7 @@ export function sniff(b: Uint8Array): string | null {
   return null;
 }
 
-/** Same rules as the Discord bot: usernames, tokens, keys, emails and IP addresses never reach storage. */
+/** Usernames, tokens, keys, emails and IP addresses never reach storage. */
 const MASKS: [RegExp, string][] = [
   [/([A-Z]:[\\/]+Users[\\/]+)[^\\/\r\n"'<>|:]+/gi, "$1<user>"],
   [/(\/home\/|\/Users\/)[^/\s"'<>|]+/g, "$1<user>"],
