@@ -4,16 +4,14 @@ import { notFound } from "next/navigation";
 import { BulletList, EmptyState, FAQAccordion, JobListingCard, PageHeader, RoleCard, Section, StatusBadge } from "@/components/ui";
 import { getFaqs, getListings, getOrg } from "@/lib/queries";
 import { roleStatus } from "@/lib/view";
+import { requireTeam } from "@/lib/session";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const d = (await getOrg()).departments.find((x) => x.slug === slug);
-  return d ? { title: `${d.name} Department`, description: d.summary } : {};
-}
+export const metadata: Metadata = { title: "Department" };
 
 export default async function DepartmentPage({ params }: Props) {
+  await requireTeam();
   const { slug } = await params;
   const { departments, roles } = await getOrg();
   const dept = departments.find((d) => d.slug === slug);
@@ -27,7 +25,7 @@ export default async function DepartmentPage({ params }: Props) {
 
   return (
     <>
-      <PageHeader title={dept.name} crumbs={[["Departments", "/departments"], [dept.name]]}>
+      <PageHeader title={dept.name} crumbs={[["Departments", "/staff/organization/departments"], [dept.name]]}>
         {dept.status === "planned" && <span className="mb-4 block"><StatusBadge tone="warning">Planned department</StatusBadge></span>}
         {dept.description}
       </PageHeader>
@@ -47,20 +45,20 @@ export default async function DepartmentPage({ params }: Props) {
               ))}</tbody>
             </table>
           </div>
-          <Link className="link text-sm" href="/organization">See the full organization chart</Link>
+          <Link className="link text-sm" href="/staff/organization">See the full organization chart</Link>
         </Section>
         <Section title="Relevant skills"><BulletList items={dept.skills} /></Section>
         <Section title="Working with other departments"><p className="text-muted">{dept.collaboration}</p></Section>
         <Section title="Career progression">
           <p className="text-muted">{dept.progression}</p>
-          <Link className="link text-sm" href="/careers/progression">View career pathways</Link>
+          <Link className="link text-sm" href="/staff/organization/progression">View career pathways</Link>
         </Section>
         <Section title="Current opportunities">
           {open.length ? open.map((l) => <JobListingCard key={l.id} l={l} />) : <EmptyState title="No positions are currently open." />}
         </Section>
         {deptFaqs.length > 0 && <Section title="Questions about this department"><FAQAccordion faqs={deptFaqs} /></Section>}
         <div className="flex flex-wrap gap-2">
-          <Link className="btn-primary" href="/roles">Explore roles</Link>
+          <Link className="btn-primary" href="/staff/organization/roles">Explore roles</Link>
           <Link className="btn" href={`/contact?department=${dept.id}`}>Contact this department</Link>
         </div>
       </div>

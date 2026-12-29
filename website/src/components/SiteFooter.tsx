@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 const cols: [string, [string, string][]][] = [
-  ["Organization", [["/organization", "Structure"], ["/departments", "Departments"], ["/roles", "Roles"]]],
-  ["Careers", [["/careers", "Openings"], ["/careers/progression", "Progression"], ["/recruitment", "Recruitment process"], ["/community-contributions", "Community contributions"]]],
-  ["Help", [["/support", "Get support"], ["/faq", "FAQ"], ["/contact", "Contact"], ["/accessibility", "Accessibility"]]],
+  ["Recruitment", [["/#openings", "Open positions"], ["/#process", "How it works"], ["/faq", "FAQ"], ["/community-contributions", "Community contributions"]]],
+  ["BSS help", [["/support", "Get BSS help"], ["/contact", "Contact"], ["/accessibility", "Accessibility"]]],
+  ["Staff", [["/sign-in", "Staff sign in"]]],
   ["Legal", [["/privacy", "Privacy Policy"], ["/terms", "Terms of Use"], ["/applicant-privacy", "Applicant Privacy Notice"]]],
 ];
 

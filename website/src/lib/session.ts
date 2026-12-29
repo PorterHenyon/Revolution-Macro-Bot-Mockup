@@ -42,6 +42,9 @@ export const isStaff = (u: SessionUser | null) => !!u && u.permissions.some((p) 
 export const isTeam = (u: SessionUser | null) => !!u && (!!u.team || u.permissions.some((p) => TEAM_PERMISSIONS.includes(p.permission)));
 export const hasPermission = (u: SessionUser, p: string) => u.permissions.some((x) => x.permission === p);
 
+/** Staff come in through Discord so their server role is checked. The owner keeps a password way in. */
+export const needsDiscord = (u: SessionUser) => discordEnabled() && !u.viaDiscord && !hasPermission(u, "users.manage");
+
 /** Admin pages and actions. The database re-checks every individual operation. */
 export async function requireStaff(permission?: string): Promise<SessionUser> {
   const user = await requireUser("/admin/careers");
@@ -55,8 +58,7 @@ export async function requireStaff(permission?: string): Promise<SessionUser> {
 export async function requireTeam(...anyOf: string[]): Promise<SessionUser> {
   const user = await requireUser("/staff");
   if (!isTeam(user)) redirect("/account/applications");
-  // Staff come in through Discord so their server role is checked. The owner keeps a password way in.
-  if (discordEnabled() && !user.viaDiscord && !hasPermission(user, "users.manage")) redirect("/account/security?discord=1");
+  if (needsDiscord(user)) redirect("/account/security?discord=1");
   if (anyOf.length) {
     if (!anyOf.some((p) => hasPermission(user, p))) redirect("/staff");
     if (requireMfa() && !user.mfa) redirect("/account/security?required=1");

@@ -4,7 +4,7 @@ import { ActionForm, Field } from "@/components/ActionForm";
 import { AuthShell } from "@/components/AuthShell";
 import { DiscordButton } from "@/components/DiscordButton";
 import { signInAction } from "@/app/actions/auth";
-import { discordEnabled, isProd, missingDiscord } from "@/lib/env";
+import { isProd, missingDiscord } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Sign In", robots: { index: false } };
 
@@ -28,27 +28,28 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
       <Field label="Authenticator code" name="code" inputMode="numeric" autoComplete="one-time-code" hint="Only if you have turned on multifactor authentication." />
     </ActionForm>
   );
+  const missing = missingDiscord();
+  const signUp = <p className="mt-4 text-sm text-muted"><Link className="link" href="/sign-up">Create an account</Link> · <Link className="link" href="/forgot-password">Forgot password</Link></p>;
+  // A live site without Discord set up only has the email form.
+  if (missing.length && isProd()) return <AuthShell title="Sign in">{form}{signUp}</AuthShell>;
   return (
-    <AuthShell title="Sign in" footer={<><Link className="link" href="/sign-up">Create an account</Link> · <Link className="link" href="/forgot-password">Forgot password</Link></>}>
-      {discordEnabled() ? (
-        <div className="space-y-5">
-          {discord && PROBLEMS[discord] && <p role="alert" className="rounded-md border border-danger px-3 py-2 text-sm">{PROBLEMS[discord]}</p>}
-          <div>
-            <h2 className="mb-2 !text-base">Staff</h2>
-            <DiscordButton />
-            <p className="mt-2 text-xs text-muted">We only see your name, your roles in our server and whether two-factor is on.</p>
-          </div>
-          <details className="border-t border-line pt-4" open={!next?.startsWith("/staff") && !discord}>
-            <summary className="mb-3 cursor-pointer font-medium">Applicants: use email</summary>
-            {form}
-          </details>
-        </div>
+    <AuthShell title="Sign in">
+      {discord && PROBLEMS[discord] && <p role="alert" className="mb-4 rounded-md border border-danger px-3 py-2 text-sm">{PROBLEMS[discord]}</p>}
+      {missing.length ? (
+        <>
+          <button type="button" disabled className="btn w-full cursor-not-allowed opacity-60">Sign in with Discord</button>
+          <p className="mt-3 rounded-md border border-warn/60 px-3 py-2 text-sm">Not connected to a Discord app yet. Add {missing.join(" and ")} to .env.development.local. (Only shown in the preview.)</p>
+        </>
       ) : (
         <>
-          {!isProd() && <p className="mb-4 rounded-md border border-warn/60 px-3 py-2 text-sm">Discord sign-in is off. Still to set: {missingDiscord().join(", ")}. See DEPLOY.md. (Only shown in the preview.)</p>}
-          {form}
+          <DiscordButton />
+          <p className="mt-3 text-sm text-muted">For staff. No password needed: Discord tells us your name, your roles in our server and whether two-factor is on.</p>
         </>
       )}
+      <details className="mt-5 border-t border-line pt-4 text-sm">
+        <summary className="cursor-pointer text-muted hover:text-fg">Applied for a position? Use email</summary>
+        <div className="mt-4">{form}{signUp}</div>
+      </details>
     </AuthShell>
   );
 }

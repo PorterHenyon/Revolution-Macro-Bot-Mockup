@@ -1,6 +1,6 @@
-# Revolution Macro Careers & Organization
+# Revolution Macro Recruitment
 
-The public organization and careers site, player support tickets, and the staff area, with applicant accounts and a recruitment administration area.
+The public recruitment page, BSS help tickets, and the staff area (which holds the rank structure: chart, roles, departments), with applicant accounts and a recruitment administration area.
 
 Next.js (App Router), TypeScript, Tailwind CSS, PostgreSQL, Zod, React Hook Form. Accessible native elements (`dialog`, `details`, tables) are used in place of a component library.
 
@@ -148,5 +148,5 @@ Manual checks before each release:
 1. Publish a test listing, apply from a second account, review it, then close it.
 2. Sign in as a department head and confirm other departments' applications are not visible.
 3. Check the chart with keyboard only and at a 375px width.
-4. Run Lighthouse on `/`, `/organization` and a role page.
+4. Run Lighthouse on `/`, `/support` and `/faq`.
 5. Run the permission tests against your real PostgreSQL provider on a scratch database. The automated tests use PGlite only.

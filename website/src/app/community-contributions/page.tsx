@@ -19,7 +19,7 @@ export default async function Contributions() {
         There are different ways to support Revolution Macro. Some opportunities may be paid positions, while others may be optional community activities where legally appropriate and expressly approved.
       </PageHeader>
       <div className="wrap space-y-12 py-10">
-        <div className="card max-w-3xl text-sm text-muted">Taking part in a community activity is not employment and does not make you staff. Moderation shifts, support shifts and development work are not offered here as unpaid activities. Positions are listed under <Link className="link text-fg" href="/careers">Careers</Link>.</div>
+        <div className="card max-w-3xl text-sm text-muted">Taking part in a community activity is not employment and does not make you staff. Moderation shifts, support shifts and development work are not offered here as unpaid activities. Positions are listed under <Link className="link text-fg" href="/">Recruitment</Link>.</div>
         <Section title="Kinds of contribution">
           <ul className="grid-cards">{CATEGORIES.map(([k, t, d]) => <li key={k} className="card"><h3>{t}</h3><p className="mt-1 text-sm text-muted">{d}</p></li>)}</ul>
         </Section>

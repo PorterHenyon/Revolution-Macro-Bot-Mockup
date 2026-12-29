@@ -38,6 +38,6 @@ export const PRESETS: Record<string, { label: string; scoped: boolean; permissio
   recruiter: { label: "Recruiter (read and note only)", scoped: true, permissions: ["applications.review"] },
 };
 export const CATEGORIES: Record<string, string> = {
-  setup: "Installing or setting up", bug: "Something is broken", account: "Pro, licence or account", game: "Bee Swarm question", other: "Something else",
+  game: "Bee Swarm question", setup: "Installing or setting up", bug: "Something is broken", account: "Pro, licence or account", other: "Something else",
 };
 export const BUG_STATUS = { new: "New", in_progress: "Working on it", needs_info: "Needs more info", fixed: "Fixed", wont_fix: "Won't fix" } as const;

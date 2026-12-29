@@ -1,6 +1,6 @@
 # Putting the site online (Cloudflare)
 
-This runs on Cloudflare Workers, next to your other sites, for example at `careers.revolutionmacro.com`. It takes about 20 minutes.
+This runs on Cloudflare Workers, next to your other sites, for example at `recruitment.revolutionmacro.com`. It takes about 20 minutes.
 
 ## What you need
 
@@ -36,9 +36,9 @@ Under **Settings → Variables and Secrets** add:
 |---|---|
 | `DATABASE_URL` | the same connection string (as a secret) |
 | `AUTH_SECRET` | the random secret (as a secret) |
-| `SITE_URL` | `https://careers.revolutionmacro.com` |
+| `SITE_URL` | `https://recruitment.revolutionmacro.com` |
 | `RESEND_API_KEY` | your Resend key (as a secret) |
-| `EMAIL_FROM` | for example `Revolution Macro <careers@revolutionmacro.com>` |
+| `EMAIL_FROM` | for example `Revolution Macro <recruitment@revolutionmacro.com>` |
 
 Optional, for a Discord ping when something comes in: `SUPPORT_WEBHOOK_URL` for new tickets and `BUGS_WEBHOOK_URL` for bugs, both as secrets. In Discord: **Channel settings → Integrations → Webhooks**. Only the ticket number and a link are posted.
 
@@ -46,7 +46,7 @@ Then **Deployments → Retry deployment**.
 
 ## 3. Add the address
 
-**Settings → Domains & Routes → Add → Custom domain**, and enter `careers.revolutionmacro.com`.
+**Settings → Domains & Routes → Add → Custom domain**, and enter `recruitment.revolutionmacro.com`.
 
 ## 4. Make your admin account
 
@@ -69,7 +69,7 @@ Sign in on the site with the password it prints, turn on two-step sign-in under 
 ## 5. Discord sign-in for staff
 
 1. Open the [Discord developer portal](https://discord.com/developers/applications) and press **New Application**. No bot is needed.
-2. Under **OAuth2**, add the redirect `https://careers.revolutionmacro.com/auth/discord/callback`. Copy the client ID and client secret.
+2. Under **OAuth2**, add the redirect `https://recruitment.revolutionmacro.com/auth/discord/callback`. Copy the client ID and client secret.
 3. In Discord, turn on **User settings → Advanced → Developer Mode**. Then right-click the server to copy its ID, and each staff role under **Server settings → Roles** to copy theirs.
 4. In Cloudflare add:
 
@@ -86,7 +86,7 @@ Staff roles you can use: `founder-ceo` (Owner), `lead-developer`, `head-of-opera
 
 5. Sign in with the admin account from step 4, open **Account → Security** and press **Continue with Discord** to connect it.
 
-Staff need two-factor authentication on in Discord to open tickets. Send them to `https://careers.revolutionmacro.com/staff`, and share `https://careers.revolutionmacro.com/help` with everyone else.
+Staff need two-factor authentication on in Discord to open tickets. Send them to `https://recruitment.revolutionmacro.com/staff`, and share `https://recruitment.revolutionmacro.com/help` with everyone else.
 
 ## Updating
 

@@ -1,6 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "careers-web", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "website"], "port": 3000 }
+    { "name": "careers-web", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "website"], "port": 3001 }
   ]
 }

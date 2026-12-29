@@ -21,7 +21,7 @@ export async function SiteHeader() {
         <NavLinks />
         <div className="ml-auto flex items-center gap-2">
           <span className="max-sm:hidden"><SearchDialog /></span>
-          <Link href="/support" className="btn-primary btn-sm">Get help</Link>
+          <Link href="/support" className="btn btn-sm lg:hidden">BSS help</Link>
           {account.map((a) => <Link key={a.href} href={a.href} className="btn btn-sm hidden xl:inline-flex">{a.label}</Link>)}
           <MobileNav extra={account}><SearchDialog /></MobileNav>
         </div>

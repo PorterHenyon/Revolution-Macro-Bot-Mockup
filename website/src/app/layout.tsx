@@ -12,8 +12,8 @@ export const dynamic = "force-dynamic";
 export function generateMetadata(): Metadata {
   return {
     metadataBase: new URL(siteUrl()),
-    title: { default: "Revolution Macro Careers & Organization", template: "%s | Revolution Macro" },
-    description: "How Revolution Macro is organized, what each role does, and current opportunities.",
+    title: { default: "Revolution Macro Recruitment", template: "%s | Revolution Macro" },
+    description: "Join the Revolution Macro team as support staff or a Bee Swarm helper, or get BSS help.",
     openGraph: { type: "website", siteName: "Revolution Macro" },
   };
 }

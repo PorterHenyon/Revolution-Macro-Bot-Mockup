@@ -4,13 +4,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const LINKS = [
-  { href: "/", label: "Overview" }, { href: "/organization", label: "Organization" }, { href: "/departments", label: "Departments" },
-  { href: "/roles", label: "Roles" }, { href: "/careers", label: "Careers" }, { href: "/community-contributions", label: "Contribute" }, { href: "/faq", label: "FAQ" },
+  { href: "/", label: "Recruitment" }, { href: "/support", label: "BSS help" }, { href: "/faq", label: "FAQ" }, { href: "/contact", label: "Contact" },
 ];
 
 function useActive() {
   const path = usePathname();
-  return (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
+  return (href: string) => (href === "/" ? path === "/" || path.startsWith("/recruitment/") : path === href || path.startsWith(href + "/"));
 }
 
 export function NavLinks() {

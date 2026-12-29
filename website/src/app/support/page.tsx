@@ -6,13 +6,13 @@ import { MyTickets } from "@/components/TicketBits";
 import { openTicketAction } from "@/app/actions/support";
 import { CATEGORIES } from "@/lib/labels";
 
-export const metadata: Metadata = { title: "Get Help", description: "Get help with Revolution Macro from the support team. No account needed." };
+export const metadata: Metadata = { title: "BSS Help", description: "Get help with Bee Swarm Simulator or Revolution Macro. No account needed." };
 
 export default function Support() {
   return (
     <div className="wrap max-w-2xl py-10 sm:py-14">
-      <h1>Get help</h1>
-      <p className="lede mb-8 mt-3">Tell us what&apos;s wrong and a support member will reply. You don&apos;t need an account.</p>
+      <h1>BSS help</h1>
+      <p className="lede mb-8 mt-3">Ask about Bee Swarm or tell us what&apos;s wrong with the macro, and one of our helpers will reply. You don&apos;t need an account.</p>
       <MyTickets />
       <ActionForm action={openTicketAction} submit="Send to support" className="space-y-6">
         <Field label="Your Discord username" name="name" required maxLength={60} autoComplete="username" />
@@ -26,7 +26,7 @@ export default function Support() {
             ))}
           </div>
         </fieldset>
-        <Field label="What's going wrong?" name="body" textarea rows={6} required hint="What you were doing, what happened, and any error message. Never send passwords or tokens." />
+        <Field label="What do you need help with?" name="body" textarea rows={6} required hint="What you were doing, what happened, and any error message. Never send passwords or tokens." />
         <FilePicker />
         <details className="text-sm">
           <summary className="cursor-pointer text-muted hover:text-fg">Macro version or email updates (optional)</summary>

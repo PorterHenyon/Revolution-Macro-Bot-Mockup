@@ -14,7 +14,7 @@ export default async function MyApplications() {
   return (
     <>
       <h1 className="mb-6 !text-2xl">My applications</h1>
-      {!list.length ? <EmptyState title="You have not submitted any applications."><Link className="link" href="/careers">See current openings</Link></EmptyState> : (
+      {!list.length ? <EmptyState title="You have not submitted any applications."><Link className="link" href="/">See current openings</Link></EmptyState> : (
         <ul className="space-y-3">
           {list.map((a) => (
             <li key={a.id}>

@@ -3,10 +3,12 @@ import { OrganizationalTree, type OrgNode } from "@/components/OrganizationalTre
 import { PageHeader, StatusBadge } from "@/components/ui";
 import { getListings, getOrg, getPeople } from "@/lib/queries";
 import { classificationLabel, deptName, discordLabel, isCurrent, roleStatus } from "@/lib/view";
+import { requireTeam } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Organization", description: "The Revolution Macro organization chart: roles, departments and reporting lines." };
+export const metadata: Metadata = { title: "Structure" };
 
 export default async function Organization() {
+  await requireTeam();
   const [{ departments, roles, settings }, listings, people] = await Promise.all([getOrg(), getListings(), getPeople()]);
   // Only public fields are sent to the browser.
   const nodes: OrgNode[] = roles.filter((r) => r.status !== "inactive" || r.kind === "role").map((r) => {

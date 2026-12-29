@@ -26,7 +26,7 @@ export default async function EditListing({ params }: { params: Promise<{ id: st
     <div className="max-w-3xl space-y-6">
       <div>
         <h1 className="!text-2xl">{l.title}</h1>
-        <p className="mt-2 flex gap-3 text-sm"><StatusBadge>{l.status}</StatusBadge>{["open", "closed", "filled"].includes(l.status) && <Link className="link" href={`/careers/${l.slug}`}>View public page</Link>}</p>
+        <p className="mt-2 flex gap-3 text-sm"><StatusBadge>{l.status}</StatusBadge>{["open", "closed", "filled"].includes(l.status) && <Link className="link" href={`/recruitment/${l.slug}`}>View public page</Link>}</p>
       </div>
       <ActionForm action={listingStatusAction.bind(null, l.id)} submit="Apply change" buttonClass="btn" className="card space-y-3">
         <label className="block max-w-xs"><span className="label">Change status</span><select key={l.status} className="input" name="action">{actions.map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select></label>

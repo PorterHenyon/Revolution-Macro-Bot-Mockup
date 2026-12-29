@@ -22,7 +22,7 @@ export function SearchDialog() {
       <dialog ref={ref} aria-label="Search the site" className="mx-auto mt-16 w-[min(40rem,calc(100vw-1.5rem))] rounded-md border border-line2 bg-bg2 p-0"
         onClick={(e) => e.target === ref.current && ref.current?.close()}>
         <div className="flex gap-2 border-b border-line p-3">
-          <input autoFocus type="search" className="input" placeholder="Roles, departments, listings, FAQs" aria-label="Search" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input autoFocus type="search" className="input" placeholder="Positions and questions" aria-label="Search" value={q} onChange={(e) => setQ(e.target.value)} />
           <button type="button" className="btn btn-sm" onClick={() => ref.current?.close()}>Close</button>
         </div>
         <p role="status" className="px-4 pt-3 text-xs text-muted">

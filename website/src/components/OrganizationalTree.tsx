@@ -207,7 +207,7 @@ export function OrganizationalTree({ nodes }: { nodes: OrgNode[] }) {
             <tbody>
               {nodes.filter((n) => !dept || n.dept === dept).map((n) => (
                 <tr key={n.id}>
-                  <th scope="row" className="!text-fg">{n.isArea ? n.title : <Link className="link" href={`/roles/${n.slug}`}>{n.title}</Link>}</th>
+                  <th scope="row" className="!text-fg">{n.isArea ? n.title : <Link className="link" href={`/staff/organization/roles/${n.slug}`}>{n.title}</Link>}</th>
                   <td>{n.people.join(", ") || "—"}</td>
                   <td>{n.dept}</td>
                   <td>{n.parentId != null ? byId.get(n.parentId)?.title ?? "—" : "—"}</td>
@@ -239,7 +239,7 @@ export function OrganizationalTree({ nodes }: { nodes: OrgNode[] }) {
 function Details({ node, parent, reports, onSelect, onClose }: { node: OrgNode; parent?: OrgNode; reports: OrgNode[]; onSelect: (id: number) => void; onClose: () => void }) {
   const rows: [string, React.ReactNode][] = [
     ...(node.people.length ? [["Held by", node.people.join(", ")] as [string, React.ReactNode]] : []),
-    ["Department", node.deptSlug ? <Link className="link" href={`/departments/${node.deptSlug}`}>{node.dept}</Link> : node.dept],
+    ["Department", node.deptSlug ? <Link className="link" href={`/staff/organization/departments/${node.deptSlug}`}>{node.dept}</Link> : node.dept],
     ["Reports to", parent ? <button type="button" className="link cursor-pointer" onClick={() => onSelect(parent.id)}>{parent.title}</button> : "Top of the structure"],
     ["Direct reports", reports.length ? <span className="flex flex-wrap gap-x-3">{reports.map((r) => <button key={r.id} type="button" className="link cursor-pointer" onClick={() => onSelect(r.id)}>{r.title}</button>)}</span> : "None"],
     ["Typical authority", node.authority || "Not yet defined"],
@@ -247,7 +247,7 @@ function Details({ node, parent, reports, onSelect, onClose }: { node: OrgNode; 
     ["Progression", node.progression || "Not yet defined"],
     ["Engagement", node.classification],
     ["Official Discord role", node.discord],
-    ["Opening status", node.openingSlug ? <Link className="link" href={`/careers/${node.openingSlug}`}>Current opening</Link> : "No current opening"],
+    ["Opening status", node.openingSlug ? <Link className="link" href={`/recruitment/${node.openingSlug}`}>Current opening</Link> : "No current opening"],
   ];
   return (
     <aside aria-label={`${node.title} details`} onKeyDown={(e) => e.key === "Escape" && onClose()}
@@ -265,7 +265,7 @@ function Details({ node, parent, reports, onSelect, onClose }: { node: OrgNode; 
       <dl className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
         {rows.map(([k, v]) => <div key={k}><dt className="text-xs text-muted">{k}</dt><dd>{v}</dd></div>)}
       </dl>
-      {!node.isArea && <Link href={`/roles/${node.slug}`} className="btn-primary mt-4 w-full">Open role page</Link>}
+      {!node.isArea && <Link href={`/staff/organization/roles/${node.slug}`} className="btn-primary mt-4 w-full">Open role page</Link>}
     </aside>
   );
 }

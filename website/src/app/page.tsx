@@ -1,43 +1,59 @@
 import Link from "next/link";
 import { DeptIcon, deptColor } from "@/components/dept";
-import { JobListingCard } from "@/components/ui";
+import { RecruitmentStages } from "@/components/RecruitmentStages";
+import { BulletList, EmptyState, JobListingCard } from "@/components/ui";
 import { HIRING } from "@/lib/labels";
 import { getListings, getOrg } from "@/lib/queries";
 
-export default async function Home() {
+export default async function Recruitment() {
   const [{ departments }, listings] = await Promise.all([getOrg(), getListings()]);
   const open = listings.filter((l) => l.accepting && HIRING.includes(l.department_slug ?? ""));
   const teams = HIRING.flatMap((slug) => departments.filter((d) => d.slug === slug));
 
   return (
-    <div className="wrap space-y-14 py-14 sm:py-20">
+    <div className="wrap space-y-16 py-14 sm:py-20">
       <section>
-        <h1 className="!text-4xl sm:!text-5xl">Work on Revolution Macro</h1>
-        <p className="lede mt-4">Join the people who help players every day, or get help with the macro yourself.</p>
+        <h1 className="!text-4xl sm:!text-5xl">Recruitment</h1>
+        <p className="lede mt-4">Join the Revolution Macro team. We&apos;re looking for support staff and Bee Swarm helpers.</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link className="btn-primary" href="/support">Get help</Link>
-          <Link className="btn" href="/careers">Open positions</Link>
-          <Link className="btn" href="/organization">Team chart</Link>
+          <a className="btn-primary" href="#openings">See open positions</a>
+          <a className="btn" href="#process">How it works</a>
         </div>
       </section>
 
+      <section id="openings" className="scroll-mt-20">
+        <h2 className="mb-4">Open positions</h2>
+        {open.length ? <div className="space-y-3">{open.map((l) => <JobListingCard key={l.id} l={l} />)}</div>
+          : <EmptyState title="Nothing is open right now.">New positions are posted here. Read what each team does below so you&apos;re ready.</EmptyState>}
+      </section>
+
       <section>
-        <h2 className="mb-4">Teams you can join</h2>
+        <h2 className="mb-4">What you&apos;d be doing</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {teams.map((d) => (
-            <Link key={d.id} href={`/departments/${d.slug}`} className="card-link border-t-[3px] sm:p-7" style={{ borderTopColor: deptColor(d.slug) }}>
+            <div key={d.id} className="card border-t-[3px] sm:p-7" style={{ borderTopColor: deptColor(d.slug) }}>
               <DeptIcon slug={d.slug} size="h-12 w-12" />
               <h3 className="mt-4 !text-xl">{d.name}</h3>
-              <p className="mt-2 text-muted">{d.summary}</p>
-            </Link>
+              <p className="mb-4 mt-2 text-muted">{d.summary}</p>
+              <p className="mb-1 text-sm font-medium">It helps if you have</p>
+              <div className="text-sm"><BulletList items={d.skills} /></div>
+            </div>
           ))}
         </div>
       </section>
 
-      <section>
-        <h2 className="mb-4">Open positions</h2>
-        {open.length ? <div className="space-y-3">{open.map((l) => <JobListingCard key={l.id} l={l} />)}</div>
-          : <p className="text-muted">Nothing is open right now. Check back later.</p>}
+      <section id="process" className="scroll-mt-20">
+        <h2 className="mb-6">How it works</h2>
+        <RecruitmentStages />
+        <p className="mt-6 text-sm text-muted">More in the <Link className="link" href="/faq">common questions</Link>.</p>
+      </section>
+
+      <section className="card flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div>
+          <h2 className="!text-xl">Just need BSS help?</h2>
+          <p className="mt-1 text-muted">Ask about Bee Swarm or the macro. You don&apos;t need an account.</p>
+        </div>
+        <Link className="btn shrink-0" href="/support">Get BSS help</Link>
       </section>
     </div>
   );

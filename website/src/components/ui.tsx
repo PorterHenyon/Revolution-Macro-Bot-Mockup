@@ -54,7 +54,7 @@ export function BulletList({ items, empty = "Not yet defined." }: { items: strin
 
 export function DepartmentCard({ d }: { d: Department }) {
   return (
-    <Link href={`/departments/${d.slug}`} className="card-link">
+    <Link href={`/staff/organization/departments/${d.slug}`} className="card-link">
       <h3>{d.name}</h3>
       <p className="mt-2 text-sm text-muted">{d.summary}</p>
       {d.status === "planned" && <span className="mt-3 inline-block"><StatusBadge tone="warning">Planned</StatusBadge></span>}
@@ -64,7 +64,7 @@ export function DepartmentCard({ d }: { d: Department }) {
 
 export function RoleCard({ role, dept, status }: { role: Role; dept: string; status: { label: string; tone: Tone } }) {
   return (
-    <Link href={`/roles/${role.slug}`} className="card-link">
+    <Link href={`/staff/organization/roles/${role.slug}`} className="card-link">
       <p className="eyebrow">{dept}</p>
       <h3 className="mt-2">{role.title}</h3>
       <p className="mt-2 mb-3 line-clamp-2 text-sm text-muted">{role.description}</p>
@@ -78,12 +78,12 @@ export function ReportingRelationship({ manager, note, reports }: { manager: Rol
     <dl className="space-y-3 text-sm">
       <div>
         <dt className="text-muted">Reports to</dt>
-        <dd>{manager ? <Link className="link" href={`/roles/${manager.slug}`}>{manager.title}</Link> : "No one (top of the structure)"}{note ? ` ${note}` : ""}</dd>
+        <dd>{manager ? <Link className="link" href={`/staff/organization/roles/${manager.slug}`}>{manager.title}</Link> : "No one (top of the structure)"}{note ? ` ${note}` : ""}</dd>
       </div>
       {reports.length > 0 && (
         <div>
           <dt className="text-muted">Direct reports</dt>
-          <dd className="flex flex-wrap gap-x-3">{reports.map((r) => r.kind === "area" ? <span key={r.id}>{r.title}</span> : <Link key={r.id} className="link" href={`/roles/${r.slug}`}>{r.title}</Link>)}</dd>
+          <dd className="flex flex-wrap gap-x-3">{reports.map((r) => r.kind === "area" ? <span key={r.id}>{r.title}</span> : <Link key={r.id} className="link" href={`/staff/organization/roles/${r.slug}`}>{r.title}</Link>)}</dd>
         </div>
       )}
     </dl>
@@ -101,10 +101,10 @@ export function JobListingCard({ l }: { l: Listing }) {
         </div>
         <p className="text-sm text-muted">{l.summary}</p>
         <p className="text-xs text-muted">
-          {[l.department_name ?? "Executive", ENGAGEMENT[l.engagement_type], PAID[l.paid_status], workplace(l), pay, `Posted ${date(l.published_at)}`].filter(Boolean).join(" · ")}
+          {[l.department_name, ENGAGEMENT[l.engagement_type], PAID[l.paid_status], workplace(l), pay, `Posted ${date(l.published_at)}`].filter(Boolean).join(" · ")}
         </p>
       </div>
-      <Link href={`/careers/${l.slug}`} className="btn shrink-0">{l.accepting ? "Apply now" : "View position"}<span aria-hidden>→</span><span className="sr-only">: {l.title}</span></Link>
+      <Link href={`/recruitment/${l.slug}`} className="btn shrink-0">{l.accepting ? "Apply now" : "View position"}<span aria-hidden>→</span><span className="sr-only">: {l.title}</span></Link>
     </article>
   );
 }

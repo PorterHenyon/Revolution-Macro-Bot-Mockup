@@ -26,9 +26,9 @@ export default async function ApplicationPage({ params, searchParams }: { params
         <h1 className="!text-2xl">{app.listing_title}</h1>
         <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">
           <StatusBadge>{STATUS_LABEL[app.status]}</StatusBadge> Submitted {date(app.submitted_at)}
-          <Link className="link" href={`/careers/${app.listing_slug}`}>View position</Link>
+          <Link className="link" href={`/recruitment/${app.listing_slug}`}>View position</Link>
         </p>
-        {app.status === "accepted" && <p className="mt-3 text-sm">Next: see <Link className="link" href="/recruitment">onboarding</Link>. Your contact will arrange the rest.</p>}
+        {app.status === "accepted" && <p className="mt-3 text-sm">Next: see <Link className="link" href="/#process">onboarding</Link>. Your contact will arrange the rest.</p>}
       </div>
       <section className="space-y-3">
         <h2>Messages</h2>

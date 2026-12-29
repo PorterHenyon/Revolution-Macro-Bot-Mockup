@@ -4,10 +4,12 @@ import { DeptIcon } from "@/components/dept";
 import { PageHeader } from "@/components/ui";
 import { getListings, getOrg, getPeople } from "@/lib/queries";
 import { deptName, roleStatus, TIERS, tierOf } from "@/lib/view";
+import { requireTeam } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Roles", description: "Every Revolution Macro role, from the owner down to starting positions." };
+export const metadata: Metadata = { title: "Roles" };
 
 export default async function Roles() {
+  await requireTeam();
   const [{ departments, roles }, listings, people] = await Promise.all([getOrg(), getListings(), getPeople()]);
   const all = roles.filter((r) => r.kind === "role");
   return (
@@ -26,7 +28,7 @@ export default async function Roles() {
                     const open = roleStatus(r, listings).open.length > 0;
                     return (
                       <li key={r.id} className="max-sm:w-full">
-                        <Link href={`/roles/${r.slug}`} className={`flex h-full items-center gap-2.5 rounded-lg border bg-bg2 py-2 pl-2 pr-3.5 transition-colors hover:border-accent-hi ${r.status === "planned" ? "border-dashed border-line2 text-muted" : "border-line2"}`}>
+                        <Link href={`/staff/organization/roles/${r.slug}`} className={`flex h-full items-center gap-2.5 rounded-lg border bg-bg2 py-2 pl-2 pr-3.5 transition-colors hover:border-accent-hi ${r.status === "planned" ? "border-dashed border-line2 text-muted" : "border-line2"}`}>
                           <DeptIcon slug={departments.find((d) => d.id === r.department_id)?.slug ?? null} size="h-9 w-9" />
                           <span>
                             <span className="block text-sm font-medium leading-tight">{r.title}{r.status === "planned" && <span className="sr-only"> (planned)</span>}</span>

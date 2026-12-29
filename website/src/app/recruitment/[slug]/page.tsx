@@ -37,9 +37,7 @@ export default async function ListingPage({ params }: Props) {
   const ld = jobPosting(l, settings.hiring_organization_name);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const facts: [string, React.ReactNode][] = [
-    ["Department", l.department_slug ? <Link className="link" href={`/departments/${l.department_slug}`}>{l.department_name}</Link> : "Executive"],
-    ["Role", <Link key="r" className="link" href={`/roles/${l.role_slug}`}>{l.role_title}</Link>],
-    ["Reports to", l.manager_title ?? "—"],
+    ["Team", l.department_name ?? "Revolution Macro"],
     ["Engagement", ENGAGEMENT[l.engagement_type]],
     ["Pay status", PAID[l.paid_status]],
     ["Compensation", compensation(l) ?? "Not published"],
@@ -50,7 +48,7 @@ export default async function ListingPage({ params }: Props) {
   return (
     <>
       {ld && <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: ld }} />}
-      <PageHeader title={l.title} crumbs={[["Careers", "/careers"], [l.title]]}>
+      <PageHeader title={l.title} crumbs={[["Recruitment", "/"], [l.title]]}>
         <span className="mb-4 block"><StatusBadge tone={l.accepting ? "success" : "muted"}>{l.accepting ? "Open" : "Closed to applications"}</StatusBadge></span>
         {l.summary}
       </PageHeader>
@@ -62,14 +60,14 @@ export default async function ListingPage({ params }: Props) {
           {l.preferred.length > 0 && <Section title="Preferred qualifications"><BulletList items={l.preferred} /></Section>}
           <Section title="Working arrangement"><p className="whitespace-pre-line text-muted">{l.working_arrangement || "Not specified."}</p></Section>
           <Section title="Application process">
-            <p className="whitespace-pre-line text-muted">{l.application_process || "Applications are reviewed by authorized leadership. See how recruitment works."}</p>
-            <Link className="link text-sm" href="/recruitment">How recruitment works</Link>
+            <p className="whitespace-pre-line text-muted">{l.application_process || "A person reads every application."}</p>
+            <Link className="link text-sm" href="/#process">How recruitment works</Link>
           </Section>
-          {l.accepting && <Link className="btn-primary" href={`/careers/${l.slug}/apply`}>Apply</Link>}
+          {l.accepting && <Link className="btn-primary" href={`/recruitment/${l.slug}/apply`}>Apply</Link>}
         </div>
         <aside aria-label="Position summary" className="card h-fit space-y-3 text-sm lg:sticky lg:top-20">
           {facts.map(([k, v]) => <div key={k}><p className="text-xs text-muted">{k}</p><div>{v}</div></div>)}
-          {l.accepting ? <Link className="btn-primary w-full" href={`/careers/${l.slug}/apply`}>Apply</Link> : <Link className="btn w-full" href="/careers">Explore other opportunities</Link>}
+          {l.accepting ? <Link className="btn-primary w-full" href={`/recruitment/${l.slug}/apply`}>Apply</Link> : <Link className="btn w-full" href="/">See other positions</Link>}
         </aside>
       </div>
     </>

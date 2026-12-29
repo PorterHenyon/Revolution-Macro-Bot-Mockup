@@ -24,7 +24,7 @@ export default async function AdminHome() {
     settings.structure_status !== "approved" && "The organization structure is still labelled “Proposed”.",
   ].filter(Boolean) as string[];
   const tiles = [
-    { label: "Open positions", value: listings.filter((l) => l.accepting).length, href: "/careers", Icon: Briefcase },
+    { label: "Open positions", value: listings.filter((l) => l.accepting).length, href: "/", Icon: Briefcase },
     { label: "Applications", value: queue.length, href: "/admin/careers/applications", Icon: Users },
     { label: "Awaiting review", value: waiting.length, href: "/admin/careers/applications", Icon: Clock },
     ...(canRead ? [{ label: "Unhandled messages", value: unread.length, href: "/admin/careers/messages", Icon: Inbox }] : []),

@@ -27,7 +27,7 @@ export function CareerPathway({ stages }: { stages: Stage[] }) {
           <h3>{role.title}</h3>
           <p className="mt-1 text-muted">{role.description}</p>
           <p className="mt-2 text-muted">Formally reports to: {role.manager ?? "—"} · {role.status}</p>
-          <p className="mt-3 flex gap-4"><Link className="link" href={`/roles/${role.slug}`}>View role</Link>{role.openSlug && <Link className="link" href={`/careers/${role.openSlug}`}>View opening</Link>}</p>
+          <p className="mt-3 flex gap-4"><Link className="link" href={`/staff/organization/roles/${role.slug}`}>View role</Link>{role.openSlug && <Link className="link" href={`/recruitment/${role.openSlug}`}>View opening</Link>}</p>
         </div>
       )}
     </div>

@@ -10,7 +10,7 @@ import { rateLimit } from "@/lib/ratelimit";
 import type { ApplicationInput } from "@/lib/application-schema";
 
 export async function applyAction(listingId: number, values: ApplicationInput, honeypot: string): Promise<ActionState> {
-  const user = await requireUser("/careers");
+  const user = await requireUser("/");
   let id = "";
   const result = await attempt("Submitted", async () => {
     if (honeypot) return;

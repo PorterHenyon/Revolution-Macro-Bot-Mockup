@@ -20,16 +20,16 @@ export type Listing = {
   working_arrangement: string; application_process: string; questions: string[]; ask_portfolio: boolean; ask_github: boolean;
   application_deadline: string | null; status: "draft" | "open" | "closed" | "filled" | "archived"; published_at: Date | null;
   legal_approval_reference: string | null;
-  role_title: string; role_slug: string; department_name: string | null; department_slug: string | null; manager_title: string | null;
+  role_title: string; role_slug: string; department_name: string | null; department_slug: string | null;
   /** status is open and the deadline has not passed */
   accepting: boolean;
 };
 
 export const LISTING_SELECT = `select l.*, to_char(l.application_deadline, 'YYYY-MM-DD') as application_deadline,
-    r.title as role_title, r.slug as role_slug, d.name as department_name, d.slug as department_slug, m.title as manager_title,
+    r.title as role_title, r.slug as role_slug, d.name as department_name, d.slug as department_slug,
     (l.status = 'open' and (l.application_deadline is null or l.application_deadline >= current_date)) as accepting
   from job_listings l join roles r on r.id = l.role_id
-  left join departments d on d.id = r.department_id left join roles m on m.id = r.reports_to_role_id`;
+  left join departments d on d.id = r.department_id`;
 
 export function getOrg() {
   return asUser(null, async (tx) => ({

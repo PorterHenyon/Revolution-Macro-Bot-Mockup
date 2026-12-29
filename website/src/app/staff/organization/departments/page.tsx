@@ -3,10 +3,12 @@ import Link from "next/link";
 import { DeptIcon, deptColor } from "@/components/dept";
 import { PageHeader, StatusBadge } from "@/components/ui";
 import { getOrg, getPeople } from "@/lib/queries";
+import { requireTeam } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Departments", description: "The departments of Revolution Macro and what each is responsible for." };
+export const metadata: Metadata = { title: "Departments" };
 
 export default async function Departments() {
+  await requireTeam();
   const [{ departments, roles }, people] = await Promise.all([getOrg(), getPeople()]);
   return (
     <>
@@ -22,7 +24,7 @@ export default async function Departments() {
               <div className="flex items-center gap-4 p-5" style={{ background: `linear-gradient(100deg, ${color}38, ${color}0a)` }}>
                 <DeptIcon slug={d.slug} size="h-14 w-14" />
                 <div className="min-w-0">
-                  <h2 className="!text-xl"><Link href={`/departments/${d.slug}`} className="after:absolute after:inset-0">{d.name}</Link></h2>
+                  <h2 className="!text-xl"><Link href={`/staff/organization/departments/${d.slug}`} className="after:absolute after:inset-0">{d.name}</Link></h2>
                   {lead && <p className="text-sm text-muted">{names ? <>Run by <strong className="font-medium text-fg">{names}</strong></> : `Run by the ${lead.title}`}</p>}
                 </div>
                 {d.status === "planned" && <span className="ml-auto"><StatusBadge tone="warning">Planned</StatusBadge></span>}
