@@ -4,7 +4,7 @@ import { ActionForm, Field } from "@/components/ActionForm";
 import { AuthShell } from "@/components/AuthShell";
 import { DiscordButton } from "@/components/DiscordButton";
 import { signInAction } from "@/app/actions/auth";
-import { discordEnabled } from "@/lib/env";
+import { discordEnabled, isProd, missingDiscord } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Sign In", robots: { index: false } };
 
@@ -43,7 +43,12 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
             {form}
           </details>
         </div>
-      ) : form}
+      ) : (
+        <>
+          {!isProd() && <p className="mb-4 rounded-md border border-warn/60 px-3 py-2 text-sm">Discord sign-in is off. Still to set: {missingDiscord().join(", ")}. See DEPLOY.md. (Only shown in the preview.)</p>}
+          {form}
+        </>
+      )}
     </AuthShell>
   );
 }

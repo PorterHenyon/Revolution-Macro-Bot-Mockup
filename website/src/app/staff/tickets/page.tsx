@@ -22,7 +22,7 @@ export default async function Tickets({ searchParams }: { searchParams: Promise<
         <h1 className="!text-2xl">Tickets</h1>
         <div className="flex flex-wrap gap-2">
           <CopyButton text={`${siteUrl()}/help`} label="Copy help link for Discord" />
-          <form className="flex gap-2"><label className="sr-only" htmlFor="q">Search tickets</label><input id="q" name="q" type="search" className="input !py-1.5" placeholder="Name, subject or number" defaultValue={q} /><button className="btn btn-sm">Search</button></form>
+          <form className="flex gap-2"><label className="sr-only" htmlFor="q">Search tickets</label><input id="q" name="q" type="search" className="input !py-1.5" placeholder="Name, subject, staff or number" defaultValue={q} /><button className="btn btn-sm">Search</button></form>
         </div>
       </header>
       <nav aria-label="Ticket lists" className="flex flex-wrap gap-2">

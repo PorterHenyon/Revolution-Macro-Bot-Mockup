@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 process.env.PGLITE_DIR = "memory://";
 Object.assign(process.env, { DISCORD_CLIENT_ID: "app", DISCORD_CLIENT_SECRET: "shh", DISCORD_GUILD_ID: "99999",
-  DISCORD_ROLES: "10001=founder-ceo, 10002=lead-developer,10003=head-of-staff, 10004=support-staff, 10005=moderator, junk, 1=x" });
+  DISCORD_ROLES: "10001=founder-ceo, 10002=lead-developer,10003=head-of-staff, 10004=support-staff, 10005=moderator, 10006=sr-support-staff, junk, 1=x" });
 
 const { asSystem } = await import("@/lib/db");
 const discord = await import("@/lib/services/discord");
@@ -29,7 +29,7 @@ beforeAll(async () => { owner = await account("owner@test.local", "users.manage"
 afterEach(() => vi.unstubAllGlobals());
 
 describe("reading Discord", () => {
-  it("ignores broken role settings", () => expect(discord.roleMap().map(([, s]) => s)).toEqual(["founder-ceo", "lead-developer", "head-of-staff", "support-staff", "moderator"]));
+  it("ignores broken role settings", () => expect(discord.roleMap().map(([, s]) => s)).toEqual(["founder-ceo", "lead-developer", "head-of-staff", "support-staff", "moderator", "sr-support-staff"]));
   it("reads roles once and gives the token back", async () => {
     const calls: string[] = [];
     let member = 200;
@@ -63,7 +63,7 @@ describe("roles decide access", () => {
   });
   it("follows promotions and losses", async () => {
     const head = (await enter(person("20003", ["10003"]))) as User;
-    expect(perms(head)).toEqual(["staff.manage", "support.tickets"]);
+    expect(perms(head)).toEqual(["staff.manage", "support.supervise", "support.tickets"]);
     const both = await enter(person("20003", ["10005", "10002"]));
     expect(perms(both)).toEqual(["support.bugs"]);
     expect(await team.myProfile(head.id)).toMatchObject({ position: "Lead Developer" });
@@ -72,6 +72,33 @@ describe("roles decide access", () => {
     expect(await accounts.userForToken(token)).toBeNull();
     expect(await asSystem((tx) => tx.query("select 1 from user_permissions where user_id = $1", [head.id]))).toHaveLength(0);
     expect(perms(await enter(person("20003", ["10002"])))).toEqual(["support.bugs"]);
+  });
+  it("lets Sr staff supervise tickets but not contracts", async () => {
+    const support = await import("@/lib/services/support");
+    const activate = (id: string) => asSystem((tx) => tx.query("update staff_profiles set status = 'active', activated_at = now() where user_id = $1", [id]));
+    let sr = (await enter(person("20007", ["10006"]))) as User;
+    expect(perms(sr)).toEqual([]); // onboarding comes first
+    await activate(sr.id);
+    sr = (await enter(person("20007", ["10006"]))) as User;
+    expect(perms(sr)).toEqual(["support.supervise", "support.tickets"]);
+    const helper = (await enter(person("20008", ["10004"]))) as User;
+    await expect(support.assignTicket(sr.id, 1, helper.id)).rejects.toThrow(/Choose someone/);
+    await activate(helper.id);
+    await enter(person("20008", ["10004"]));
+
+    const token = await support.openTicket({ name: "zed", category: "bug", body: "help" }, []);
+    const n = (await support.ticketForVisitor(token))!.number;
+    await expect(support.assignTicket(helper.id, n, helper.id)).rejects.toThrow(/permission/);
+    await support.assignTicket(sr.id, n, helper.id);
+    expect((await support.listTickets(helper.id, "mine")).tickets).toHaveLength(1);
+    expect(JSON.stringify(await support.ticketForVisitor(token))).not.toContain("Assigned to");
+    const row = (await team.supportTeam(sr.id)).find((p) => p.user_id === helper.id)!;
+    expect(row).toMatchObject({ position: "Support Staff", stats: { open: 1 } });
+    expect(JSON.stringify(row)).not.toContain("@");
+    await support.solveTicket(helper.id, n);
+    await expect(support.assignTicket(sr.id, n, sr.id)).rejects.toThrow(/already solved/);
+    for (const blocked of [team.listTeam(sr.id), team.activate(sr.id, helper.id)]) await expect(blocked).rejects.toThrow(/permission/);
+    await expect(team.supportTeam(helper.id)).rejects.toThrow(/permission/);
   });
   it("keeps someone out after a manager removes them, until let back in", async () => {
     const u = (await enter(person("20004", ["10004"]))) as User;
@@ -94,7 +121,7 @@ describe("roles decide access", () => {
 
 describe("connecting an existing account", () => {
   it("adds Discord to the owner, who keeps full access without a role", async () => {
-    expect(perms(await enter(person("30001", ["10001"]), owner))).toEqual(["staff.manage", "support.bugs", "support.tickets", "users.manage"]);
+    expect(perms(await enter(person("30001", ["10001"]), owner))).toEqual(["staff.manage", "support.bugs", "support.supervise", "support.tickets", "users.manage"]);
     expect(perms(await enter(person("30001", [])))).toEqual(["staff.manage", "users.manage"]);
   });
   it("cannot take over another account or skip its authenticator", async () => {

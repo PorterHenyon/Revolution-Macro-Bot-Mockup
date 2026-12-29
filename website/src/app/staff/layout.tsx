@@ -15,7 +15,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
     { key: "overview", label: "Home" },
     ...(can("support.tickets") ? [{ key: "tickets", label: "Tickets", count: waiting } as const] : []),
     ...(can("support.bugs") || can("support.tickets") ? [{ key: "bugs", label: "Bugs" } as const] : []),
-    ...(can("staff.manage") ? [{ key: "team", label: "Team" } as const] : []),
+    ...(can("staff.manage") || can("support.supervise") ? [{ key: "team", label: "Team" } as const] : []),
     { key: "security", label: "Security", href: "/account/security" },
     { key: "support", label: "Public page", href: "/support" },
   ];

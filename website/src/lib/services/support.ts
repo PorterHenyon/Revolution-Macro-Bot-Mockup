@@ -8,6 +8,7 @@ import { UserError } from "../errors";
 import { mask, type Upload } from "../files";
 import { BUG_STATUS, CATEGORIES } from "../labels";
 import { ping } from "../notify";
+import { supportTeam } from "./team";
 
 export type TicketStatus = "open" | "waiting" | "developer" | "solved";
 export type Ticket = {
@@ -127,7 +128,7 @@ export async function listTickets(actor: string, view: View, search = "") {
       `select ${(Object.keys(WHERE) as View[]).map((k) => `count(*) filter (where ${WHERE[k]})::int as ${k}`).join(", ")} from support_tickets t where t.erased_at is null`);
     const q = search.trim().toLowerCase().replace(/^#/, "");
     const tickets = await tx.query<Ticket>(
-      `${TICKET} where t.erased_at is null and ${q ? "(strpos(lower(t.name), $1) > 0 or strpos(lower(t.subject), $1) > 0 or t.number::text = $1)" : `$1 = '' and ${WHERE[view]}`}
+      `${TICKET} where t.erased_at is null and ${q ? "(strpos(lower(t.name), $1) > 0 or strpos(lower(t.subject), $1) > 0 or strpos(lower(coalesce(user_name(t.assignee_id), '')), $1) > 0 or t.number::text = $1)" : `$1 = '' and ${WHERE[view]}`}
        order by ${view === "solved" || q ? "t.updated_at desc" : "t.updated_at"} limit 100`, [q]);
     return { counts, tickets };
   });
@@ -177,6 +178,18 @@ export async function staffReply(actor: string, number: number, rawBody: string,
 
 export async function takeTicket(actor: string, number: number) {
   await onTicket(actor, number, (tx, t) => tx.query("update support_tickets set assignee_id = $2 where id = $1", [t.id, t.assignee_id === actor ? null : actor]));
+}
+
+/** Supervisors hand a ticket to someone. Solved tickets stay with whoever solved them, so the numbers can't be moved around. */
+export async function assignTicket(actor: string, number: number, userId: string) {
+  const target = (await supportTeam(actor)).find((p) => p.user_id === userId);
+  if (!target) throw new UserError("Choose someone who answers tickets.");
+  await onTicket(actor, number, async (tx, t) => {
+    if (t.status === "solved") throw new UserError("This ticket is already solved.");
+    await tx.query("update support_tickets set assignee_id = $2 where id = $1", [t.id, userId]);
+    await addMessage(tx, t.id, "note", `Assigned to ${target.name}.`, [], actor);
+    await audit(tx, actor, "ticket.assigned", "ticket", t.number, { to: userId });
+  });
 }
 
 export async function solveTicket(actor: string, number: number) {

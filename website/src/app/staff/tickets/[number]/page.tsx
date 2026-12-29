@@ -9,9 +9,10 @@ import { Thread } from "@/components/Thread";
 import { AutoRefresh, When } from "@/components/TicketBits";
 import { TicketReply } from "@/components/TicketReply";
 import { StatusBadge } from "@/components/ui";
-import { askLogsAction, bugAction, sendBugAction, solveAction, takeAction } from "@/app/actions/support";
+import { askLogsAction, assignAction, bugAction, sendBugAction, solveAction, takeAction } from "@/app/actions/support";
 import { BUG_STATUS, CATEGORIES } from "@/lib/labels";
 import { getTicket } from "@/lib/services/support";
+import { supportTeam } from "@/lib/services/team";
 import { hasPermission, requireTeam } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Ticket" };
@@ -23,6 +24,7 @@ export default async function StaffTicket({ params }: { params: Promise<{ number
   if (!data) notFound();
   const { ticket: t, bug, messages, earlier } = data;
   const support = hasPermission(user, "support.tickets"), dev = hasPermission(user, "support.bugs");
+  const team = hasPermission(user, "support.supervise") && t.status !== "solved" ? await supportTeam(user.id) : null;
   const facts: [string, React.ReactNode][] = [
     ["From", t.name], ["About", CATEGORIES[t.category]], ["Macro version", t.version || "Not given"], ["Opened", <When key="w" at={t.created_at} />],
     ["Handled by", t.assignee ?? "Nobody yet"], ["Other tickets", support && earlier ? <Link key="l" className="link" href={`/staff/tickets?q=${encodeURIComponent(t.name)}`}>{earlier}</Link> : earlier || "None"],
@@ -67,6 +69,14 @@ export default async function StaffTicket({ params }: { params: Promise<{ number
               <Field label="What happens, and how to make it happen" name="details" textarea rows={6} required defaultValue={bug?.details} />
             </ConfirmationDialog>
             <ActionForm action={takeAction.bind(null, t.number)} submit={t.assignee_id === user.id ? "Hand it back" : t.assignee_id ? "Take over" : "Take this ticket"} buttonClass="btn w-full" className="space-y-2" />
+          </section>
+        )}
+        {team && (
+          <section className="card">
+            <h2 className="mb-3 !text-base">Supervisor</h2>
+            <ActionForm key={t.assignee_id} action={assignAction.bind(null, t.number)} submit="Assign" buttonClass="btn" className="space-y-3">
+              <Select name="userId" label="Give this ticket to" value={t.assignee_id} blank="Choose someone" options={team.map((p) => [p.user_id, `${p.name} (${p.stats.open} open)`])} />
+            </ActionForm>
           </section>
         )}
         <dl className="card space-y-2.5 text-sm">{facts.map(([k, v]) => <div key={k}><dt className="text-xs text-muted">{k}</dt><dd className="break-words">{v}</dd></div>)}</dl>

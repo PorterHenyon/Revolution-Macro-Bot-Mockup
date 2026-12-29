@@ -10,4 +10,5 @@ export function authSecret(): string {
   return "development-only-secret-never-use-in-production";
 }
 export const supportDays = () => Number(process.env.SUPPORT_RETENTION_DAYS) || 30;
-export const discordEnabled = () => Boolean(process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET && process.env.DISCORD_GUILD_ID && process.env.DISCORD_ROLES);
+export const missingDiscord = () => ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_GUILD_ID", "DISCORD_ROLES"].filter((k) => !process.env[k]);
+export const discordEnabled = () => missingDiscord().length === 0;

@@ -75,7 +75,8 @@ Staff sign in with Discord, and their server role decides what they get:
 | Owner | Tickets, bugs, team |
 | Lead Developer | Bugs sent by support |
 | Head of Operations, Head of Staff | Tickets, team and contracts |
-| Support Staff, BSS Helpers and their leads | Tickets, once onboarding is finished |
+| Support Staff, BSS Helpers | Tickets, once onboarding is finished |
+| SrSupport Staff, Head Support Staff, Head BSS Helper | Also supervise: assign tickets and see the support team's numbers, never contracts or emails |
 | Any other mapped role | The staff area and their own page |
 
 Roles are checked each time someone signs in, and sessions last 12 hours, so losing a Discord role can take up to 12 hours to count. To cut someone off at once, use **Staff → Team → Remove from team**. Anyone who can hand out these roles in Discord can give access to tickets and contracts. No Discord token is stored. Careers admin access is still given by hand under **Admin → Permissions**.

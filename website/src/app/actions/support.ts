@@ -55,6 +55,9 @@ export async function askLogsAction(number: number, _: ActionState, f: FormData)
   return staff("Asked for logs.", ["support.tickets"], (a) => support.staffReply(a, number, s(f, "body"), { logs: true }));
 }
 export async function takeAction(number: number) { return staff("Updated.", ["support.tickets"], (a) => support.takeTicket(a, number)); }
+export async function assignAction(number: number, _: ActionState, f: FormData) {
+  return staff("Assigned.", ["support.supervise"], (a) => support.assignTicket(a, number, s(f, "userId")));
+}
 export async function solveAction(number: number) { return staff("Solved.", ["support.tickets"], (a) => support.solveTicket(a, number)); }
 export async function sendBugAction(number: number, _: ActionState, f: FormData) {
   return staff("Sent to the developer.", ["support.tickets"], (a) => support.sendToDeveloper(a, number, { title: s(f, "title"), details: s(f, "details") }));

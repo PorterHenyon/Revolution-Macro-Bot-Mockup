@@ -7,13 +7,26 @@ import { StatusBadge } from "@/components/ui";
 import { addMemberAction } from "@/app/actions/support";
 import { discordEnabled, siteUrl } from "@/lib/env";
 import { getOrg } from "@/lib/queries";
-import { listTeam } from "@/lib/services/team";
-import { requireTeam } from "@/lib/session";
+import { listTeam, supportTeam } from "@/lib/services/team";
+import { hasPermission, requireTeam } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Team" };
 
 export default async function Team() {
-  const user = await requireTeam("staff.manage");
+  const user = await requireTeam("staff.manage", "support.supervise");
+  if (!hasPermission(user, "staff.manage")) {
+    const team = await supportTeam(user.id);
+    return (
+      <div className="space-y-5">
+        <h1 className="!text-2xl">Support team</h1>
+        <AdminDataTable caption="Support team" empty="Nobody answers tickets yet." head={["Name", "Position", "People helped", "Solved", "This month", "Open now"]}
+          rows={team.map((p) => ({ key: p.user_id, cells: [
+            <Link key="n" className="link" href={`/staff/tickets?q=${encodeURIComponent(p.name)}`}>{p.name}</Link>, p.position ?? "Management", p.stats.helped, p.stats.solved, p.stats.month, p.stats.open,
+          ] }))} />
+        <p className="text-sm text-muted">Pick a name to see their tickets. To move a ticket to someone else, open it and use Assign.</p>
+      </div>
+    );
+  }
   const [people, { roles }] = await Promise.all([listTeam(user.id), getOrg()]);
   return (
     <div className="space-y-8">

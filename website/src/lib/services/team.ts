@@ -22,10 +22,13 @@ const PROFILE = `select p.*, u.display_name as name, u.email, u.totp_enabled or 
 const DOC = "id, kind, title, mime, size, status, created_at";
 
 // What each staff role opens. Everyone not listed gets the portal and their own page, nothing else.
-const TICKETS = ["head-support-staff", "sr-support-staff", "support-staff", "head-bss-helper", "bss-helper"];
+const SUPERVISE = ["support.tickets", "support.supervise"];
+const SUPPORT: Record<string, string[]> = {
+  "support-staff": ["support.tickets"], "bss-helper": ["support.tickets"], "sr-support-staff": SUPERVISE, "head-support-staff": SUPERVISE, "head-bss-helper": SUPERVISE,
+};
 const LEADERS: Record<string, string[]> = {
-  "founder-ceo": ["support.tickets", "support.bugs", "staff.manage"], "lead-developer": ["support.bugs"],
-  "head-of-operations": ["support.tickets", "staff.manage"], "head-of-staff": ["support.tickets", "staff.manage"],
+  "founder-ceo": [...SUPERVISE, "support.bugs", "staff.manage"], "lead-developer": ["support.bugs"],
+  "head-of-operations": [...SUPERVISE, "staff.manage"], "head-of-staff": [...SUPERVISE, "staff.manage"],
 };
 
 /** Replaces the permissions that come from someone's staff role. Leaders get theirs at once; support staff after onboarding. */
@@ -33,7 +36,7 @@ export async function grantRoleAccess(tx: Tx, userId: string) {
   const roles = await tx.query<{ slug: string }>("select r.slug from staff_profiles p join roles r on r.id = p.role_id or r.id = any(p.held_role_ids) where p.user_id = $1 and p.status <> 'left'", [userId]);
   if (roles.some((r) => r.slug in LEADERS)) await tx.query("update staff_profiles set status = 'active', activated_at = coalesce(activated_at, now()) where user_id = $1 and status = 'onboarding'", [userId]);
   const [p] = await tx.query<{ active: boolean }>("select status = 'active' as active from staff_profiles where user_id = $1", [userId]);
-  const wanted = new Set(roles.flatMap((r) => LEADERS[r.slug] ?? (p?.active && TICKETS.includes(r.slug) ? ["support.tickets"] : [])));
+  const wanted = new Set(roles.flatMap((r) => LEADERS[r.slug] ?? (p?.active ? SUPPORT[r.slug] ?? [] : [])));
   await tx.query("delete from user_permissions where user_id = $1 and source = 'role'", [userId]);
   for (const permission of wanted) await tx.query("insert into user_permissions (user_id, permission, source) values ($1,$2,'role') on conflict do nothing", [userId, permission]);
 }
@@ -99,6 +102,21 @@ export async function uploadSigned(userId: string, file: Upload) {
 
 async function insertDoc(tx: Tx, userId: string, by: string, kind: Doc["kind"], title: string, f: Upload) {
   await tx.query("insert into staff_documents (user_id, uploaded_by, kind, title, mime, size, data) values ($1,$2,$3,$4,$5,$6,$7)", [userId, by, kind, title, f.mime, f.size, f.data]);
+}
+
+// ---- supervisors: names, positions and numbers only, never emails or contracts ----
+
+export type Helper = { user_id: string; name: string; position: string | null; stats: Stats };
+export async function supportTeam(actor: string): Promise<Helper[]> {
+  return asSystem(async (tx) => {
+    const [ok] = await tx.query("select 1 from user_permissions where user_id = $1 and permission = 'support.supervise'", [actor]);
+    if (!ok) throw forbidden();
+    const people = await tx.query<Omit<Helper, "stats">>(
+      `select u.id as user_id, u.display_name as name, r.title as position from users u left join staff_profiles p on p.user_id = u.id left join roles r on r.id = p.role_id
+       where exists (select 1 from user_permissions x where x.user_id = u.id and x.permission = 'support.tickets') and coalesce(p.status, 'active') = 'active' order by u.display_name`);
+    const stats = await tx.query<Stats & { user_id: string }>(`${STATS} group by 1`);
+    return people.map((p) => ({ ...p, stats: stats.find((s) => s.user_id === p.user_id) ?? NONE }));
+  });
 }
 
 // ---- management ----
