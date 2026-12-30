@@ -47,7 +47,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
         </>
       )}
       <details className="mt-5 border-t border-line pt-4 text-sm">
-        <summary className="cursor-pointer text-muted hover:text-fg">Applied for a position? Use email</summary>
+        <summary className="cursor-pointer text-muted hover:text-fg">Have an account with an email? Sign in here</summary>
         <div className="mt-4">{form}{signUp}</div>
       </details>
     </AuthShell>

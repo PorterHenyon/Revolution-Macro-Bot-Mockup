@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { DeptIcon, deptColor } from "@/components/dept";
 import { RecruitmentStages } from "@/components/RecruitmentStages";
-import { BulletList, EmptyState, JobListingCard } from "@/components/ui";
-import { HIRING } from "@/lib/labels";
+import { BulletList, EmptyState, JobListingCard, StatusBadge } from "@/components/ui";
+import { APPLY_FORMS, HIRING } from "@/lib/labels";
 import { getListings, getOrg } from "@/lib/queries";
 
 export default async function Recruitment() {
   const [{ departments }, listings] = await Promise.all([getOrg(), getListings()]);
   const open = listings.filter((l) => l.accepting && HIRING.includes(l.department_slug ?? ""));
   const teams = HIRING.flatMap((slug) => departments.filter((d) => d.slug === slug));
+
+  const forms = teams.filter((d) => APPLY_FORMS[d.slug]);
 
   return (
     <div className="wrap space-y-16 py-14 sm:py-20">
@@ -23,8 +25,21 @@ export default async function Recruitment() {
 
       <section id="openings" className="scroll-mt-20">
         <h2 className="mb-4">Open positions</h2>
-        {open.length ? <div className="space-y-3">{open.map((l) => <JobListingCard key={l.id} l={l} />)}</div>
-          : <EmptyState title="Nothing is open right now.">New positions are posted here. Read what each team does below so you&apos;re ready.</EmptyState>}
+        {forms.length + open.length ? (
+          <div className="space-y-3">
+            {forms.map((d) => (
+              <article key={d.id} className="card flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2"><h3>{APPLY_FORMS[d.slug].title}</h3><StatusBadge tone="success">Open</StatusBadge></div>
+                  <p className="text-sm text-muted">{APPLY_FORMS[d.slug].note}</p>
+                </div>
+                <a href={APPLY_FORMS[d.slug].url} target="_blank" rel="noopener noreferrer" className="btn-primary shrink-0">Apply now<span aria-hidden>↗</span><span className="sr-only">: {APPLY_FORMS[d.slug].title} (Google Form, opens in a new tab)</span></a>
+              </article>
+            ))}
+            {open.map((l) => <JobListingCard key={l.id} l={l} />)}
+            {forms.length > 0 && <p className="text-sm text-muted">Applications are Google Forms. You don&apos;t need an account on this site, but have your Discord username and user ID ready.</p>}
+          </div>
+        ) : <EmptyState title="Nothing is open right now.">New positions are posted here. Read what each team does below so you&apos;re ready.</EmptyState>}
       </section>
 
       <section>

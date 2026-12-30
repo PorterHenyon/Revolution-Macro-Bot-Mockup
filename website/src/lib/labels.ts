@@ -26,6 +26,11 @@ export const PERMISSIONS: Record<string, string> = {
 /** Work outside recruitment. These open the staff area, not the careers admin. */
 export const TEAM_PERMISSIONS = ["support.tickets", "support.supervise", "support.bugs", "staff.manage"];
 export const HIRING = ["support", "bss-helpers"];
+/** The team's Google Forms. Remove a line here when that team stops taking applications. */
+export const APPLY_FORMS: Record<string, { title: string; url: string; note: string }> = {
+  support: { title: "Support Staff", url: "https://forms.gle/xTP7tLLQF2CzDBav6", note: "If you haven't heard back within 2 weeks, you weren't picked this time. Accepted applicants start with a trial of about 14 days." },
+  "bss-helpers": { title: "BSS Helpers", url: "https://forms.gle/v7AQQ7kNyfB2yiCF6", note: "Mostly questions about hives and progression, so set aside some time. If it goes well, a Head BSS Helper messages you on Discord." },
+};
 /** Starting points only. Every grant can be adjusted individually; none is implied by a Discord role. */
 export const PRESETS: Record<string, { label: string; scoped: boolean; permissions: string[] }> = {
   founder: { label: "Owner (full access)", scoped: false, permissions: Object.keys(PERMISSIONS) },
